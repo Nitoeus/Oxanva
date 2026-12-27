@@ -192,7 +192,15 @@ pub fn segments_sized<T: Copy + PartialEq>(
     let palette = Palette::of(ui.ctx());
     let before = *value;
     let names: Vec<_> = options.iter().map(|(_, name)| layout(ui, name)).collect();
-    let natural: f32 = names.iter().map(|name| name.size().x + 22.0).sum();
+    // Less room around the names keeps them within a narrow panel.
+    let text: f32 = names.iter().map(|name| name.size().x).sum();
+    let room = (min_width - text - 2.0 * INSET) / options.len() as f32;
+    let padding = if min_width > 0.0 {
+        room.clamp(6.0, 22.0)
+    } else {
+        22.0
+    };
+    let natural = text + padding * options.len() as f32;
     let extra = (min_width - natural - 2.0 * INSET).max(0.0) / options.len() as f32;
 
     let id = ui.next_auto_id().with("segments");
@@ -206,7 +214,7 @@ pub fn segments_sized<T: Copy + PartialEq>(
     let mut cells = Vec::new();
     let mut x = rect.left() + INSET;
     for (index, ((option, label), name)) in options.iter().zip(&names).enumerate() {
-        let width = name.size().x + 22.0 + extra;
+        let width = name.size().x + padding + extra;
         let cell = Rect::from_min_size(
             pos2(x, rect.top() + INSET),
             vec2(width, rect.height() - 2.0 * INSET),

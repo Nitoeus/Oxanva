@@ -1,5 +1,25 @@
 # Changelog · Sürüm geçmişi
 
+## Oxanva 1.1.0
+
+### English
+
+- Assistant in the left panel: describe a screen and Claude, Gemini, ChatGPT, a local model through Ollama or any OpenAI-compatible service builds it from normal layers
+- Connect AI programs such as Claude Code, Codex, Gemini CLI or Cursor with one click through MCP; they work in the open project, and every step can be undone
+- Names below the tools, and sections on the right as cards that stay folded
+- The properties panel can be hidden
+- Buttons next to the selection: duplicate, create component, show selection, delete
+
+### Türkçe
+
+- Sol panelde asistan: ekranı tarif edin; Claude, Gemini, ChatGPT, Ollama ile yerel bir model veya OpenAI uyumlu herhangi bir servis onu normal katmanlardan kursun
+- Claude Code, Codex, Gemini CLI, Cursor gibi yapay zeka programlarını MCP ile tek tıkla bağlama; açık projede çalışırlar ve her adım geri alınabilir
+- Araçların altında adları, sağda katlı kalan kart biçiminde bölümler
+- Gizlenebilen özellikler paneli
+- Seçimin yanında düğmeler: çoğalt, bileşen oluştur, seçimi göster, sil
+
+`Setup`: installer / kurulum · `Portable`: no installation / kurulumsuz · `SHA256SUMS.txt`: checksums / doğrulama değerleri
+
 ## Oxanva 1.0.0
 
 ### English

@@ -181,7 +181,7 @@ fn png(scene: Scene<'_>, content: &Content, scale: f32) -> Result<Vec<u8>, Strin
     encode_png(&picture.ok_or("the picture is empty or too large")?)
 }
 
-pub(super) fn encode_png(picture: &Pixmap) -> Result<Vec<u8>, String> {
+pub fn encode_png(picture: &Pixmap) -> Result<Vec<u8>, String> {
     let mut data = Vec::new();
     PngEncoder::new(&mut data)
         .write_image(

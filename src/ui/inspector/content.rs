@@ -38,7 +38,7 @@ fn change_image(node: &mut Node, change: impl Fn(&mut ImageContent)) {
 fn image(ui: &mut Ui, shared: &mut Shared<'_>, node: &Node, content: &ImageContent) {
     let strings = shared.strings;
     let asset = shared.editor.document().image(content.image).cloned();
-    section(ui, strings.image, |ui| {
+    section(ui, "image", strings.image, |ui| {
         if let Some(asset) = &asset {
             let name = format!("{}  {} × {}", asset.name, asset.width, asset.height);
             ui.weak(name);

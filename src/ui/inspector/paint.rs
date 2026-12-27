@@ -59,7 +59,7 @@ pub fn fills(ui: &mut Ui, shared: &mut Shared<'_>, node: &Node) {
         return;
     }
     let strings = shared.strings;
-    section(ui, strings.fill, |ui| {
+    section(ui, "fill", strings.fill, |ui| {
         let count = node.fills.len();
         // The top layer comes first, as in the list of layers.
         for (index, fill) in node.fills.iter().enumerate().rev() {

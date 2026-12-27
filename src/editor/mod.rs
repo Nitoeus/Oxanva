@@ -7,7 +7,7 @@ mod letters;
 mod run;
 
 pub use command::Command;
-pub use insert::set_path;
+pub use insert::{DARK, SHAPE_FILL, adopt_drawing, set_path};
 pub use letters::restyle;
 
 use std::ops::Range;

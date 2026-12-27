@@ -82,6 +82,8 @@ impl Strings {
             Command::ToggleGrid => ("Grid", "Izgara"),
             Command::ToggleRulers => ("Rulers and guides", "Cetvel ve kılavuzlar"),
             Command::ToggleSnapping => ("Snapping", "Yapışma"),
+            Command::ToggleInspector => ("Properties panel", "Özellikler paneli"),
+            Command::AiSettings => ("AI and MCP…", "Yapay zeka ve MCP…"),
             Command::ToggleMotion => ("Reduce motion", "Hareketi azalt"),
         };
         self.pick(english, turkish)

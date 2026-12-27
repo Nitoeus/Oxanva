@@ -13,7 +13,7 @@ use super::{number, paint, set, shape};
 
 pub fn show(ui: &mut Ui, shared: &mut Shared<'_>, node: &Node) {
     let strings = shared.strings;
-    section(ui, strings.transform, |ui| {
+    section(ui, "transform", strings.transform, |ui| {
         let width = share(ui, 2);
         let bounds = node.bounds;
         ui.horizontal(|ui| {
@@ -63,7 +63,7 @@ pub fn show(ui: &mut Ui, shared: &mut Shared<'_>, node: &Node) {
         shape::show(ui, shared, node);
     });
 
-    section(ui, strings.constraints, |ui| {
+    section(ui, "constraints", strings.constraints, |ui| {
         let width = share(ui, 2);
         ui.horizontal(|ui| {
             let mut constraints = node.constraints;

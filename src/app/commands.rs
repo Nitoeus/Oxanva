@@ -17,6 +17,7 @@ impl App {
         | Command::Find
         | Command::About
         | Command::Shortcuts
+        | Command::AiSettings
         | Command::Preview = command
         {
             self.canvas.leave_text(&mut self.editor);
@@ -36,9 +37,11 @@ impl App {
             Command::ToggleGrid => self.settings.view.grid ^= true,
             Command::ToggleRulers => self.settings.view.rulers ^= true,
             Command::ToggleSnapping => self.settings.view.snapping ^= true,
+            Command::ToggleInspector => self.settings.inspector ^= true,
             Command::ToggleMotion => self.settings.reduce_motion ^= true,
             Command::ClearRecent => self.settings.recent.clear(),
             Command::About => self.help = Some(HelpDialog::about(ctx)),
+            Command::AiSettings => self.ai_dialog = Some(AiDialog::new(AiTab::Assistant)),
             Command::Shortcuts => self.help = Some(HelpDialog::Shortcuts),
             Command::Find => self.find.get_or_insert_default().focus(),
             Command::NewArtboard => self.start_dialog = Some(StartDialog::default()),

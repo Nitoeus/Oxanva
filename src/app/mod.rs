@@ -2,6 +2,7 @@
 
 mod panels;
 
+mod assistant;
 mod commands;
 mod files;
 mod input;
@@ -26,6 +27,7 @@ use crate::ops;
 use crate::preview::Preview;
 use crate::settings::{self, Settings};
 use crate::text;
+use crate::ui::ai::{AiDialog, AiTab, ChatPanel};
 use crate::ui::assets::{self, AssetEvent, DraggedComponent};
 use crate::ui::export_dialog::ExportDialog;
 use crate::ui::find_panel::FindPanel;
@@ -37,8 +39,10 @@ use crate::ui::recovery_dialog::RecoveryDialog;
 use crate::ui::start_dialog::StartDialog;
 use crate::ui::theme::{self, BAR_HEIGHT, PANEL_WIDTH, Palette};
 use crate::ui::top_bar::{self, BarState};
-use crate::ui::{Shared, inspector, menu, toolbar, update_card};
+use crate::ui::{Shared, inspector, menu, quick_bar, toolbar, update_card, widgets};
 use crate::update::Updater;
+
+use assistant::AiAccess;
 
 /// Installed fonts. Listing them takes a moment, so a thread does it.
 static FONTS: OnceLock<Vec<String>> = OnceLock::new();
@@ -47,6 +51,7 @@ static FONTS: OnceLock<Vec<String>> = OnceLock::new();
 enum LeftTab {
     Layers,
     Assets,
+    Assistant,
 }
 
 pub struct App {
@@ -78,6 +83,9 @@ pub struct App {
     find: Option<FindPanel>,
     help: Option<HelpDialog>,
     updater: Updater,
+    chat: ChatPanel,
+    ai: AiAccess,
+    ai_dialog: Option<AiDialog>,
 }
 
 impl App {
@@ -96,6 +104,8 @@ impl App {
         let wake = context.egui_ctx.clone();
         app.updater = Updater::new(move || wake.request_repaint());
         app.updater.watch();
+        let wake = context.egui_ctx.clone();
+        app.ai = AiAccess::new(move || wake.request_repaint());
         match settings::data_folder() {
             Ok(folder) => app.start_recovery(&context.egui_ctx, folder.join("recovery")),
             Err(error) => {
@@ -136,6 +146,9 @@ impl App {
             find: None,
             help: None,
             updater: Updater::new(|| {}),
+            chat: ChatPanel::default(),
+            ai: AiAccess::new(|| {}),
+            ai_dialog: None,
         }
     }
 
@@ -154,7 +167,9 @@ impl App {
         self.palette = self.settings.theme.apply(ui.ctx());
         let mut commands = Vec::new();
         self.handle_input(ui.ctx(), &mut commands);
+        widgets::use_folded(ui.ctx(), &self.settings.folded);
         self.panels(ui, &mut commands);
+        widgets::read_folded(ui.ctx(), &mut self.settings.folded);
         self.dialogs(ui.ctx(), &mut commands);
         let palette = self.palette;
         self.notice
@@ -195,6 +210,7 @@ impl App {
         if self.recovery.is_none() {
             update_card::show(ctx, &self.updater, strings);
         }
+        self.show_ai_dialog(ctx);
         self.show_export_dialog(ctx);
         self.poll_export(ctx);
         if let Some(preview) = &mut self.preview
@@ -252,6 +268,7 @@ impl App {
 impl eframe::App for App {
     /// Also runs while the window is minimized.
     fn logic(&mut self, ctx: &Context, _frame: &mut eframe::Frame) {
+        self.answer_ai(ctx);
         self.keep_copy(ctx, Instant::now());
     }
 
@@ -270,6 +287,7 @@ impl eframe::App for App {
         self.install_update(&ctx, frame);
         self.handle_close(&ctx, frame);
         self.finish_frame(&ctx);
+        self.update_live(&ctx);
         self.save_settings(&ctx);
     }
 }

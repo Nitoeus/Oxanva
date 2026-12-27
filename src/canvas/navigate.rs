@@ -21,7 +21,7 @@ impl Canvas {
 
     pub fn zoom_to(&mut self, zoom: f32) {
         let mut goal = self.goal();
-        goal.zoom_at(self.size / 2.0, zoom / goal.zoom);
+        goal.zoom_to(self.size / 2.0, zoom);
         self.fly_to(goal);
     }
 

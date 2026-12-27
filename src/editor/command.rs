@@ -24,6 +24,8 @@ pub enum Command {
     Preview,
     About,
     Shortcuts,
+    /// Opens the settings of the assistant and connected programs.
+    AiSettings,
 
     Undo,
     Redo,
@@ -62,6 +64,7 @@ pub enum Command {
     ToggleRulers,
     ToggleSnapping,
     ToggleMotion,
+    ToggleInspector,
 }
 
 impl Editor {

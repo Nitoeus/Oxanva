@@ -41,7 +41,7 @@ fn change_look(shared: &mut Shared<'_>, change: impl Fn(&mut TextContent)) {
 
 pub fn show(ui: &mut Ui, shared: &mut Shared<'_>, content: &TextContent, fonts: &[String]) {
     let strings = shared.strings;
-    section(ui, strings.text, |ui| {
+    section(ui, "text", strings.text, |ui| {
         let mut value = content.text.clone();
         let edit = TextEdit::multiline(&mut value)
             .desired_rows(2)

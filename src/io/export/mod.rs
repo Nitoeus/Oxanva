@@ -8,8 +8,7 @@ mod pdf;
 mod pdf_image;
 mod svg;
 
-use job::encode_png;
-pub use job::{ExportJob, Progress, Settings};
+pub use job::{ExportJob, Progress, Settings, encode_png};
 
 use std::sync::Arc;
 

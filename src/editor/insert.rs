@@ -11,8 +11,10 @@ use crate::ops::components;
 
 use super::Editor;
 
-const SHAPE_FILL: Color = Color::rgb(0xD8D2D5);
-const DARK: Color = Color::rgb(0x2A2025);
+/// What new shapes are filled with.
+pub const SHAPE_FILL: Color = Color::rgb(0xD8D2D5);
+/// The color of new texts and lines.
+pub const DARK: Color = Color::rgb(0x2A2025);
 /// Space between neighboring artboards.
 const BOARD_GAP: f32 = 80.0;
 
@@ -57,6 +59,19 @@ fn embed(document: &mut Document, name: &str, data: Vec<u8>, size: [u32; 2]) -> 
         data,
     }));
     id
+}
+
+/// Makes an imported drawing part of the project. The nodes point to the
+/// pictures by their ids.
+pub fn adopt_drawing(document: &mut Document, mut node: Node, pictures: Vec<ImageAsset>) -> Node {
+    let images = pictures.into_iter().map(|picture| {
+        let size = [picture.width, picture.height];
+        let id = embed(document, &picture.name, picture.data, size);
+        (picture.id, id)
+    });
+    let images = images.collect();
+    adopt(document, &mut node, &images);
+    node
 }
 
 impl Editor {
@@ -179,13 +194,7 @@ impl Editor {
         let y = (center[1] - size[1] / 2.0 - area.y).round();
         node.bounds = node.bounds.translated(x, y);
         let id = self.edit(|document| {
-            let images = pictures.into_iter().map(|picture| {
-                let size = [picture.width, picture.height];
-                let id = embed(document, &picture.name, picture.data, size);
-                (picture.id, id)
-            });
-            let images = images.collect();
-            adopt(document, &mut node, &images);
+            let node = adopt_drawing(document, node, pictures);
             let id = node.id;
             document.push(board, node);
             id

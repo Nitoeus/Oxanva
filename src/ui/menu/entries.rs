@@ -92,7 +92,7 @@ pub const ITEM: [Entry; 22] = [
     Some(Command::ToggleLocked),
 ];
 
-pub const VIEW: [Entry; 11] = [
+pub const VIEW: [Entry; 12] = [
     Some(Command::ZoomIn),
     Some(Command::ZoomOut),
     Some(Command::ZoomActual),
@@ -102,11 +102,16 @@ pub const VIEW: [Entry; 11] = [
     Some(Command::ToggleGrid),
     Some(Command::ToggleRulers),
     Some(Command::ToggleSnapping),
+    Some(Command::ToggleInspector),
     None,
     Some(Command::ToggleMotion),
 ];
 
-pub const HELP: [Entry; 2] = [Some(Command::Shortcuts), Some(Command::About)];
+pub const HELP: [Entry; 3] = [
+    Some(Command::AiSettings),
+    Some(Command::Shortcuts),
+    Some(Command::About),
+];
 
 /// Behind the zoom level.
 pub const ZOOM: [Entry; 5] = [
@@ -176,6 +181,8 @@ pub fn icon(command: Command) -> Option<Icon> {
         Command::ToggleRulers => Icon::Ruler,
         Command::ToggleSnapping => Icon::Magnet,
         Command::ToggleMotion => Icon::Motion,
+        Command::ToggleInspector => Icon::Sidebar,
+        Command::AiSettings => Icon::Sparkle,
         Command::Nudge(_) => return None,
     })
 }

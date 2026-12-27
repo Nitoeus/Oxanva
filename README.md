@@ -42,6 +42,13 @@ Oxanva is a desktop design app written in Rust. Draw screens, turn repeating par
 - Overlays, scrolling areas, fixed items and transitions
 - Try it in a preview window, also with a game controller
 
+## Work with AI
+
+Optional, and with the AI you like. It adds artboards, shapes, texts, components and links to the open project, looks at the result, and every step can be undone.
+
+- **AI programs, through MCP:** press **Connect a program** in the **Assistant** tab and choose Claude Code, Claude Desktop, ChatGPT and Codex, Google Antigravity, Gemini CLI, Cursor or VS Code. No API key is needed. For other programs, copy the MCP entry; it runs `oxanva mcp`.
+- **Assistant inside the app:** Claude, Gemini, ChatGPT, OpenRouter, DeepSeek, Mistral, local models through Ollama, or any OpenAI-compatible service. **Add key** opens the file for your API key; environment variables work too, see [.env.example](.env.example). The service bills its use.
+
 ## Export
 
 <img src="docs/images/export-en-dark.png" alt="Choosing artboards and formats for the export">
@@ -85,7 +92,11 @@ Oxanva looks for a newer version on GitHub at start and once a day, and only tel
 
 ## Security and privacy
 
-- No account, no telemetry. The only connection is the update check described above.
+- No account, no telemetry. Without AI, the only connection is the update check described above.
+- The assistant sends your messages, the design and previews to the service you choose, and only when you write to it. With a local model they stay on this computer.
+- Connected AI programs reach the open project only from this computer, with a secret that changes at every start. They pass what they read on to their own service. You can turn this off under **Help › AI and MCP**.
+- Connecting a program adds one entry to its settings, after a copy of the file was made.
+- API keys are read from the environment or from `%LOCALAPPDATA%\Oxanva\.env`, which is not encrypted, and are only sent to their own service.
 - Settings, backups and the log stay in `%LOCALAPPDATA%\Oxanva`.
 
 ## Building
@@ -109,6 +120,7 @@ Pushing a tag such as `v1.0.0` builds, tests and publishes a release with GitHub
 | `src/render`, `src/text` | Drawing on the CPU, fonts and text layout |
 | `src/canvas`, `src/ui`, `src/preview` | The interface |
 | `src/io`, `src/update` | Projects, import, export and updates |
+| `src/ai` | Tools for AIs, the MCP server, connected programs and the assistant |
 
 ## License
 

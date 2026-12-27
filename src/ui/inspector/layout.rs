@@ -22,7 +22,7 @@ pub fn show(ui: &mut Ui, shared: &mut Shared<'_>, node: &Node) {
     };
     let strings = shared.strings;
     if *mask {
-        section(ui, strings.scrolling, |ui| {
+        section(ui, "scrolling", strings.scrolling, |ui| {
             let mut scroll = node.scroll;
             let width = ui.available_width();
             let name = |scroll| strings.scroll(scroll);
@@ -36,7 +36,7 @@ pub fn show(ui: &mut Ui, shared: &mut Shared<'_>, node: &Node) {
         });
         return;
     }
-    section(ui, strings.layout, |ui| {
+    section(ui, "layout", strings.layout, |ui| {
         let mut kind = match layout {
             GroupLayout::Free => LayoutKind::Free,
             GroupLayout::Stack { .. } => LayoutKind::Stack,

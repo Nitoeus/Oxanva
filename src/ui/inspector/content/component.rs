@@ -18,7 +18,7 @@ pub(super) fn instance(
     let Some(master) = shared.editor.document().component(component).cloned() else {
         return;
     };
-    section(ui, strings.component, |ui| {
+    section(ui, "component", strings.component, |ui| {
         ui.add(Label::new(&master.name).truncate());
         let mut new = current;
         let name = strings.state_in(Some(&master), current);
@@ -70,7 +70,7 @@ pub(super) fn instance(
     if layers.is_empty() {
         return;
     }
-    section(ui, strings.overrides, |ui| {
+    section(ui, "overrides", strings.overrides, |ui| {
         for (name, text, color) in layers {
             let known = overrides.iter().find(|change| change.node == name);
             ui.horizontal(|ui| {

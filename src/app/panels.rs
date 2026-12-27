@@ -1,7 +1,9 @@
 //! Places the panels around the canvas.
 
-use eframe::egui::{Id, Rect, RichText, UiBuilder, vec2};
+use eframe::egui::{Id, Popup, Rect, RichText, UiBuilder, vec2};
 
+use crate::ai::chat::Chat;
+use crate::ui::ai::AiShared;
 use crate::ui::controls::{primary_button, segments_sized};
 use crate::ui::icons::Icon;
 use crate::ui::widgets::empty;
@@ -19,12 +21,15 @@ impl App {
         let bar = outer.inner_margin(Margin::symmetric(8, 0));
         let zoom = self.canvas.view.zoom;
         let view = self.settings.view;
+        let is_labeled = is_wide && ui.max_rect().height() >= toolbar::LABELED_HEIGHT;
+        let mut messages = Vec::new();
         let mut shared = Shared {
             editor: &mut self.editor,
             strings,
             palette,
             view,
             reduce_motion: self.settings.reduce_motion,
+            inspector: self.settings.inspector,
             recent: &self.settings.recent,
             commands,
         };
@@ -66,21 +71,21 @@ impl App {
         let tools = outer.inner_margin(Margin::symmetric(0, 8));
         Panel::left("tools")
             .show_separator_line(false)
-            .exact_size(toolbar::WIDTH)
+            .exact_size(toolbar::width(is_labeled))
             .frame(tools)
             .show(ui, |ui| {
                 let can_draw = shared.editor.board().is_some() && self.mode == Mode::Design;
                 let active = self.canvas.tool();
                 let commands = &mut *shared.commands;
-                if let Some(tool) = toolbar::show(ui, &palette, strings, active, can_draw, commands)
-                {
+                let tool = toolbar::show(ui, strings, active, can_draw, is_labeled, commands);
+                if let Some(tool) = tool {
                     self.canvas.set_tool(tool, shared.editor);
                 }
             });
         Panel::left("left")
             .show_separator_line(false)
             .default_size(side)
-            .size_range(180.0..=420.0)
+            .size_range(200.0..=420.0)
             .frame(panel.inner_margin(Margin::symmetric(0, 8)))
             .show(ui, |ui| {
                 ui.horizontal(|ui| {
@@ -88,6 +93,7 @@ impl App {
                     let tabs = [
                         (LeftTab::Layers, strings.layers),
                         (LeftTab::Assets, strings.assets),
+                        (LeftTab::Assistant, strings.ai().tab),
                     ];
                     let width = ui.available_width() - 8.0;
                     segments_sized(ui, &mut self.left_tab, &tabs, width);
@@ -111,20 +117,39 @@ impl App {
                             shared.editor.open_component(Some(id));
                         }
                     }
+                    LeftTab::Assistant => {
+                        let mut shared = AiShared {
+                            settings: &mut self.settings.ai,
+                            live: &mut self.settings.live,
+                            strings,
+                            palette,
+                            messages: &mut messages,
+                        };
+                        let ctx = ui.ctx().clone();
+                        let toolbox = self.ai.toolbox.clone();
+                        let start = |provider| {
+                            Chat::start(provider, toolbox, move || ctx.request_repaint())
+                        };
+                        if let Some(tab) = self.chat.show(ui, &mut shared, start) {
+                            self.ai_dialog = Some(AiDialog::new(tab));
+                        }
+                    }
                 }
             });
-        Panel::right("inspector")
-            .show_separator_line(false)
-            .default_size(side)
-            .size_range(200.0..=420.0)
-            .frame(panel)
-            .show(ui, |ui| {
-                let fonts = FONTS.get().map_or(&[][..], Vec::as_slice);
-                let id = Id::unique("inspector mode");
-                let shown = motion::appear(ui.ctx(), id, self.mode as u64);
-                ui.multiply_opacity(shown);
-                inspector::show(ui, &mut shared, self.mode, fonts);
-            });
+        if self.settings.inspector {
+            Panel::right("inspector")
+                .show_separator_line(false)
+                .default_size(side)
+                .size_range(200.0..=420.0)
+                .frame(panel)
+                .show(ui, |ui| {
+                    let fonts = FONTS.get().map_or(&[][..], Vec::as_slice);
+                    let id = Id::unique("inspector mode");
+                    let shown = motion::appear(ui.ctx(), id, self.mode as u64);
+                    ui.multiply_opacity(shown);
+                    inspector::show(ui, &mut shared, self.mode, fonts);
+                });
+        }
         CentralPanel::default()
             .frame(Frame::new().fill(palette.canvas))
             .show(ui, |ui| {
@@ -151,6 +176,13 @@ impl App {
                 }
                 response.context_menu(|ui| menu::commands(ui, &mut shared, &menu::ITEM));
             });
+        let ids = shared.editor.selection();
+        let selected = ops::canvas_union(shared.editor.document(), ids);
+        let is_calm = self.mode == Mode::Design && !Popup::is_any_open(ui.ctx());
+        if is_calm && let Some((selection, area)) = selected.and_then(|b| self.canvas.at_rest(b)) {
+            quick_bar::show(ui.ctx(), &mut shared, selection, area);
+        }
+        self.report(ui.ctx(), messages);
         self.drop_component(ui.ctx());
     }
 

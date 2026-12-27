@@ -17,7 +17,8 @@ impl App {
         let is_dialog_open = self.start_dialog.is_some()
             || self.export_dialog.is_some()
             || self.recovery.is_some()
-            || self.help.is_some();
+            || self.help.is_some()
+            || self.ai_dialog.is_some();
         if is_dialog_open {
             return;
         }

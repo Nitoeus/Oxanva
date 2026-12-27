@@ -18,7 +18,7 @@ pub fn strokes(ui: &mut Ui, shared: &mut Shared<'_>, node: &Node) {
         return;
     }
     let strings = shared.strings;
-    section(ui, strings.stroke, |ui| {
+    section(ui, "stroke", strings.stroke, |ui| {
         let count = node.strokes.len();
         for (index, stroke) in node.strokes.iter().enumerate().rev() {
             ui.push_id(("stroke", index), |ui| {

@@ -1,11 +1,13 @@
 //! Preferences that are kept between sessions, and where app data lives.
 
+use std::collections::BTreeSet;
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 
+use crate::ai::chat::AiSettings;
 use crate::canvas::ViewOptions;
 use crate::i18n::Language;
 use crate::io::write_atomically;
@@ -21,6 +23,13 @@ pub struct Settings {
     pub reduce_motion: bool,
     /// Projects that were used last, the latest first.
     pub recent: Vec<PathBuf>,
+    /// Shows the properties on the right.
+    pub inspector: bool,
+    /// Sections of the side panels that are folded away.
+    pub folded: BTreeSet<String>,
+    pub ai: AiSettings,
+    /// Lets AI programs on this computer edit the open project.
+    pub live: bool,
 }
 
 /// How many projects are remembered.
@@ -34,6 +43,10 @@ impl Default for Settings {
             view: ViewOptions::default(),
             reduce_motion: false,
             recent: Vec::new(),
+            inspector: true,
+            folded: BTreeSet::new(),
+            ai: AiSettings::default(),
+            live: true,
         }
     }
 }
@@ -134,6 +147,13 @@ mod tests {
             },
             reduce_motion: true,
             recent: vec![PathBuf::from("C:/work/Çalışma.rxd")],
+            inspector: false,
+            folded: BTreeSet::from(["fill".to_owned()]),
+            ai: AiSettings {
+                provider: "ollama".to_owned(),
+                ..AiSettings::default()
+            },
+            live: false,
         };
         settings.write(&path).unwrap();
         assert_eq!(Settings::read(&path).unwrap(), settings);

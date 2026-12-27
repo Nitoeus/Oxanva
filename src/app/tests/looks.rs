@@ -6,8 +6,7 @@ use super::Robot;
 use crate::canvas::Tool;
 use crate::model::{Color, Effect, EffectKind, Node};
 
-const ASSETS_TAB: Pos2 = pos2(234.0, 70.0);
-const FIRST_SWATCH: Pos2 = pos2(76.0, 141.0);
+const FIRST_SWATCH: Pos2 = pos2(108.0, 143.0);
 
 /// Two rectangles, of which the second is selected.
 fn with_rectangles() -> Robot {
@@ -27,7 +26,8 @@ fn color(robot: &Robot, index: usize) -> Color {
 #[test]
 fn palette_colors_are_shared() {
     let mut robot = with_rectangles();
-    robot.click(ASSETS_TAB);
+    let tab = robot.control("Assets").unwrap();
+    robot.click(tab);
     // The first place is the button to add a color.
     robot.click(FIRST_SWATCH);
     let document = robot.app.editor.document();

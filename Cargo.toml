@@ -1,6 +1,6 @@
 [package]
 name = "oxanva"
-version = "1.0.0"
+version = "1.1.0"
 edition = "2024"
 authors = ["Nitoeus"]
 description = "Desktop UI/UX design app for games, websites and mobile apps"
@@ -8,15 +8,23 @@ license = "GPL-3.0-or-later"
 repository = "https://github.com/Nitoeus/Oxanva"
 
 [dependencies]
+anthropic = "0.5"
+base64 = "0.23"
 cosmic-text = "0.19.0"
 eframe = { version = "0.38.1", default-features = false, features = ["clipboard", "default_fonts", "wgpu"] }
 env_logger = "0.11.13"
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp"] }
 log = "0.4.35"
+reqwest = { version = "0.13", default-features = false, features = ["json", "rustls", "system-proxy"] }
 rfd = "0.15"
+rmcp = { version = "3", default-features = false, features = ["server", "transport-io"] }
 serde = { version = "1.0.230", features = ["derive", "rc"] }
-serde_json = "1.0.157"
+serde_json = { version = "1.0.157", features = ["preserve_order"] }
 tiny-skia = "0.11"
+tokio = { version = "1", default-features = false, features = ["rt", "macros"] }
+
+[dev-dependencies]
+anthropic = { version = "0.5", features = ["test-util"] }
 
 # Requests, checksums and web pages for updates, with what Windows brings along.
 [target.'cfg(windows)'.dependencies]

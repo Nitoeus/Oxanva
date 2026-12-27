@@ -66,7 +66,7 @@ fn arrange(ui: &mut Ui, shared: &mut Shared<'_>) {
         (Icon::Exclude, Command::Boolean(BooleanOp::Exclude)),
     ];
     let title = shared.strings.arrange;
-    section(ui, title, |ui| {
+    section(ui, "arrange", title, |ui| {
         for row in [&align[..], &combine[..]] {
             ui.horizontal(|ui| {
                 let free = ui.available_width() - 6.0 * ICON_BUTTON;

@@ -4,6 +4,8 @@ use eframe::egui::{Pos2, Rect, Vec2, pos2, vec2};
 
 use crate::model::Bounds;
 
+use super::{Canvas, Tool};
+
 const MIN_ZOOM: f32 = 0.02;
 const MAX_ZOOM: f32 = 64.0;
 /// Free space around content that is zoomed to fit.
@@ -35,7 +37,12 @@ impl View {
     /// Zooms while the canvas point under `center` stays where it is.
     /// `center` is relative to the top-left corner of the area.
     pub fn zoom_at(&mut self, center: Vec2, factor: f32) {
-        let zoom = (self.zoom * factor).clamp(MIN_ZOOM, MAX_ZOOM);
+        self.zoom_to(center, self.zoom * factor);
+    }
+
+    /// Like `zoom_at`, but to a fixed zoom.
+    pub fn zoom_to(&mut self, center: Vec2, zoom: f32) {
+        let zoom = zoom.clamp(MIN_ZOOM, MAX_ZOOM);
         self.offset = center + (self.offset - center) * (zoom / self.zoom);
         self.zoom = zoom;
     }
@@ -52,6 +59,10 @@ impl View {
     /// The view on the way from this one to another. All points move in
     /// straight lines.
     pub fn toward(self, other: Self, t: f32) -> Self {
+        // Rounding must not leave it slightly off at the end.
+        if t >= 1.0 {
+            return other;
+        }
         Self {
             zoom: self.zoom + (other.zoom - self.zoom) * t,
             offset: self.offset + (other.offset - self.offset) * t,
@@ -68,6 +79,18 @@ impl View {
             zoom: self.zoom,
             pixels_per_point,
         }
+    }
+}
+
+impl Canvas {
+    /// Where items and the whole canvas are on the screen, unless something is
+    /// being drawn, moved or typed.
+    pub fn at_rest(&self, items: Bounds) -> Option<(Rect, Rect)> {
+        let is_busy = self.is_dragging() || self.is_typing() || self.is_editing_path();
+        let projection = self
+            .projection
+            .filter(|_| !is_busy && self.tool() == Tool::Select)?;
+        Some((projection.rect(items), projection.area))
     }
 }
 

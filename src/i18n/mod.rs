@@ -1,5 +1,7 @@
 //! All text that people see, in English and Turkish.
 
+mod ai;
+mod ai_errors;
 mod en;
 mod looks;
 mod names;

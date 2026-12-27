@@ -45,11 +45,14 @@ fn animations_do_not_swallow_clicks() {
     assert!(eframe::egui::Popup::is_any_open(&robot.ctx));
     robot.press(Modifiers::NONE, Key::Escape);
     assert!(!eframe::egui::Popup::is_any_open(&robot.ctx));
-    robot.click(pos2(24.0, 109.0));
+    let at = robot.control("Rectangle").unwrap();
+    robot.click(at);
     assert_eq!(robot.app.canvas.tool(), Tool::Rectangle);
-    robot.click(pos2(24.0, 71.0));
+    let at = robot.control("Select").unwrap();
+    robot.click(at);
     assert_eq!(robot.app.canvas.tool(), Tool::Select);
-    robot.click(pos2(234.0, 70.0));
+    let at = robot.control("Assets").unwrap();
+    robot.click(at);
     assert!(robot.app.left_tab == LeftTab::Assets);
 }
 
@@ -87,6 +90,8 @@ fn the_font_has_every_character() {
         include_str!("../../i18n/en.rs"),
         include_str!("../../i18n/tr.rs"),
         include_str!("../../i18n/names.rs"),
+        include_str!("../../i18n/ai.rs"),
+        include_str!("../../i18n/ai_errors.rs"),
         include_str!("../../ui/inspector/board.rs"),
         include_str!("../../ui/inspector/content.rs"),
         include_str!("../../ui/inspector/geometry.rs"),
@@ -128,10 +133,14 @@ fn every_selection_can_be_shown() {
         for (index, id) in ids.into_iter().enumerate() {
             robot.app.editor.select(vec![id]);
             robot.app.mode = [Mode::Design, Mode::Prototype][index % 2];
-            robot.app.left_tab = [LeftTab::Layers, LeftTab::Assets][index / 2 % 2];
+            robot.app.left_tab =
+                [LeftTab::Layers, LeftTab::Assets, LeftTab::Assistant][index / 2 % 3];
             robot.frame(vec![]);
             robot.frame(vec![]);
-            let edges = [toolbar::WIDTH + PANEL_WIDTH, SIZE.x - PANEL_WIDTH - 1.0];
+            let edges = [
+                toolbar::width(true) + PANEL_WIDTH,
+                SIZE.x - PANEL_WIDTH - 1.0,
+            ];
             for x in edges {
                 let is_canvas = robot.app.canvas.point_at(pos2(x + 0.5, 400.0));
                 assert!(is_canvas.is_some(), "node {id} makes a panel wider");

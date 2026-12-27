@@ -14,7 +14,7 @@ use super::{apply, number, set};
 
 pub fn show(ui: &mut Ui, shared: &mut Shared<'_>, node: &Node) {
     let strings = shared.strings;
-    section(ui, strings.effects, |ui| {
+    section(ui, "effects", strings.effects, |ui| {
         style(ui, shared, node);
         let count = node.effects.len();
         for (index, effect) in node.effects.iter().enumerate().rev() {

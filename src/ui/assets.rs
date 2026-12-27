@@ -27,14 +27,16 @@ pub fn show(ui: &mut Ui, shared: &mut Shared<'_>) -> Option<AssetEvent> {
     ScrollArea::vertical().auto_shrink(false).show(ui, |ui| {
         ui.spacing_mut().item_spacing.y = 6.0;
         let strings = shared.strings;
-        section(ui, strings.colors, |ui| styles::colors(ui, shared));
-        section(ui, strings.text_styles, |ui| {
+        section(ui, "colors", strings.colors, |ui| {
+            styles::colors(ui, shared)
+        });
+        section(ui, "text_styles", strings.text_styles, |ui| {
             styles::text_styles(ui, shared);
         });
-        section(ui, strings.effect_styles, |ui| {
+        section(ui, "effect_styles", strings.effect_styles, |ui| {
             styles::effect_styles(ui, shared);
         });
-        section(ui, strings.components, |ui| {
+        section(ui, "components", strings.components, |ui| {
             event = component_list(ui, shared);
         });
     });

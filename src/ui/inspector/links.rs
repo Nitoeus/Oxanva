@@ -40,14 +40,14 @@ const KEYS: [Key; 14] = [
 pub fn show(ui: &mut Ui, shared: &mut Shared<'_>) {
     let strings = shared.strings;
     if shared.editor.component().is_some() {
-        section(ui, strings.interactions, |ui| {
+        section(ui, "interactions", strings.interactions, |ui| {
             ui.weak(strings.prototype_component_hint);
         });
         return;
     }
     start(ui, shared);
     let Some(node) = shared.editor.single().cloned() else {
-        section(ui, strings.interactions, |ui| {
+        section(ui, "interactions", strings.interactions, |ui| {
             ui.weak(strings.prototype_hint);
         });
         return;
@@ -61,11 +61,11 @@ pub fn show(ui: &mut Ui, shared: &mut Shared<'_>) {
         .cloned()
         .collect();
     for link in &links {
-        section(ui, strings.interaction, |ui| {
+        section(ui, "interaction", strings.interaction, |ui| {
             show_link(ui, shared, link);
         });
     }
-    section(ui, strings.interactions, |ui| {
+    section(ui, "interactions", strings.interactions, |ui| {
         if ui.button(strings.add_interaction).clicked() {
             let action = default_action(shared.editor.document(), node.id);
             add_link(shared.editor, node.id, action);
@@ -79,7 +79,7 @@ fn start(ui: &mut Ui, shared: &mut Shared<'_>) {
     let Some(first) = document.artboards.first() else {
         return;
     };
-    section(ui, strings.start_screen, |ui| {
+    section(ui, "start_screen", strings.start_screen, |ui| {
         let current = document.start.unwrap_or(first.id);
         let boards: Vec<(Id, &str)> = document
             .artboards

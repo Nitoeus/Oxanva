@@ -1,5 +1,6 @@
 //! Drives the whole window without opening one.
 
+mod assistant;
 mod fuzz;
 mod help;
 mod interface;

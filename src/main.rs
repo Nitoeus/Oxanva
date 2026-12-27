@@ -1,6 +1,7 @@
 // Release builds must not open a console window.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod ai;
 mod app;
 mod canvas;
 mod editor;
@@ -24,7 +25,18 @@ use eframe::egui::ViewportBuilder;
 use env_logger::{Env, Target};
 
 fn main() -> ExitCode {
-    start_logging();
+    let argument = std::env::args_os().nth(1);
+    let is_mcp = argument.as_ref().is_some_and(|argument| argument == "mcp");
+    start_logging(is_mcp);
+    if is_mcp {
+        return match ai::mcp::serve() {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(error) => {
+                log::error!("{error}");
+                ExitCode::FAILURE
+            }
+        };
+    }
     let icon = match eframe::icon_data::from_png_bytes(include_bytes!("../assets/logo.png")) {
         Ok(icon) => icon,
         Err(error) => {
@@ -41,7 +53,7 @@ fn main() -> ExitCode {
             .with_min_inner_size([760.0, 480.0]),
         ..Default::default()
     };
-    let project = std::env::args_os().nth(1).map(PathBuf::from);
+    let project = argument.map(PathBuf::from);
     let result = eframe::run_native(
         "oxanva",
         options,
@@ -65,11 +77,11 @@ fn main() -> ExitCode {
 }
 
 /// Logs to the console in debug builds and to a file in release builds, which
-/// have no console.
-fn start_logging() {
+/// have no console. An AI program that runs `oxanva mcp` reads the errors itself.
+fn start_logging(is_mcp: bool) {
     let mut builder = env_logger::Builder::from_env(Env::default().default_filter_or("warn"));
     let mut problem = None;
-    if !cfg!(debug_assertions) {
+    if !cfg!(debug_assertions) && !is_mcp {
         let file = settings::data_folder().and_then(|f| File::create(f.join("oxanva.log")));
         match file {
             Ok(file) => {

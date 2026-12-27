@@ -15,7 +15,7 @@ use crate::ui::widgets::{FIELD, icon_button_sized, section};
 pub fn show(ui: &mut Ui, shared: &mut Shared<'_>, component: &Arc<Component>) {
     let strings = shared.strings;
     let id = component.id;
-    section(ui, strings.component, |ui| {
+    section(ui, "component", strings.component, |ui| {
         let mut name = component.name.clone();
         let field = TextEdit::singleline(&mut name).desired_width(f32::INFINITY);
         let response = ui.add(field);

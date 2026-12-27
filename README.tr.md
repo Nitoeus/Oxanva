@@ -42,6 +42,13 @@ Oxanva, Rust ile yazılmış bir masaüstü tasarım programıdır. Ekranları �
 - Üstte açılan ekranlar, kaydırılan alanlar, sabit kalan öğeler ve geçişler
 - Önizleme penceresinde, isterseniz oyun koluyla deneme
 
+## Yapay zeka ile çalışma
+
+İsteğe bağlıdır ve istediğiniz yapay zekayla çalışır. Açık projeye çalışma alanı, şekil, metin, bileşen ve bağlantı ekler, sonuca bakar; her adımı geri alınabilir.
+
+- **Yapay zeka programları, MCP ile:** **Asistan** sekmesinde **Program bağla**'ya basıp Claude Code, Claude Desktop, ChatGPT ve Codex, Google Antigravity, Gemini CLI, Cursor veya VS Code'u seçin. API anahtarı gerekmez. Diğer programlar için MCP kaydını kopyalayın; kayıt `oxanva mcp` komutunu çalıştırır.
+- **Programın içindeki asistan:** Claude, Gemini, ChatGPT, OpenRouter, DeepSeek, Mistral, Ollama ile yerel modeller veya OpenAI uyumlu herhangi bir servis. **Anahtar ekle**, API anahtarınızı yazacağınız dosyayı açar; ortam değişkenleri de olur, bkz. [.env.example](.env.example). Kullanım ücretini servis alır.
+
 ## Dışa aktarma
 
 <img src="docs/images/export-tr-dark.png" alt="Dışa aktarma için çalışma alanı ve biçim seçimi">
@@ -85,7 +92,11 @@ Oxanva açılışta ve günde bir kez GitHub'da yeni sürüm arar ve yalnızca h
 
 ## Güvenlik ve gizlilik
 
-- Hesap ve veri toplama yoktur. Tek bağlantı yukarıdaki güncelleme denetimidir.
+- Hesap ve veri toplama yoktur. Yapay zeka kullanmazsanız tek bağlantı yukarıdaki güncelleme denetimidir.
+- Asistan; mesajlarınızı, tasarımı ve önizlemeleri seçtiğiniz servise, yalnızca siz yazdığınızda gönderir. Yerel modelde bunlar bu bilgisayarda kalır.
+- Bağlı yapay zeka programları açık projeye yalnızca bu bilgisayardan, her açılışta değişen gizli bir anahtarla ulaşır ve okuduklarını kendi servislerine iletir. **Yardım › Yapay zeka ve MCP** bölümünden kapatabilirsiniz.
+- Bir programı bağlamak, dosyanın kopyası alındıktan sonra onun ayarlarına bir kayıt ekler.
+- API anahtarları ortam değişkeninden veya şifreli olmayan `%LOCALAPPDATA%\Oxanva\.env` dosyasından okunur ve yalnızca kendi servislerine gönderilir.
 - Ayarlar, yedekler ve günlük dosyası `%LOCALAPPDATA%\Oxanva` klasöründe kalır.
 
 ## Derleme

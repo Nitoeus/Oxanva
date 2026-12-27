@@ -45,12 +45,14 @@ palette! {
     canvas: 0x0F0F10, 0xE4E4E7;
     /// Top bar, tools and status bar.
     bar: 0x1B1B1D, 0xFAFAFA;
-    panel: 0x1B1B1D, 0xFAFAFA;
+    panel: 0x1B1B1D, 0xF3F3F5;
+    /// Sections of a panel.
+    card: 0x232326, 0xFFFFFF;
     /// Menus, dialogs and messages.
     raised: 0x232326, 0xFFFFFF;
-    field: 0x2A2A2D, 0xECECEE;
-    control: 0x2A2A2D, 0xECECEE;
-    hover: 0x38383C, 0xDFDFE3;
+    field: 0x2F2F33, 0xECECEE;
+    control: 0x2F2F33, 0xECECEE;
+    hover: 0x3D3D42, 0xDFDFE3;
     border: 0x36363A, 0xDCDCE0;
     text: 0xEDEDEF, 0x1D1D20;
     muted: 0x9C9CA3, 0x66666E;

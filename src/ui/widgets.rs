@@ -1,7 +1,9 @@
 //! Small building blocks shared by the panels.
 
+use std::collections::BTreeSet;
+
 use eframe::egui::{
-    Align2, Atom, Color32, Context, DragValue, FontId, Frame, Margin, Rect, Response, RichText,
+    Align2, Atom, Color32, Context, DragValue, FontId, Frame, Id, Margin, Rect, Response, RichText,
     Role, Sense, Ui, Vec2, WidgetInfo, vec2,
 };
 
@@ -113,21 +115,60 @@ pub fn dialog_title(ui: &mut Ui, title: &str, close: &str) -> bool {
     button.inner.clicked()
 }
 
+/// The sections that are folded away, shared by all panels.
+fn folded<T>(ctx: &Context, use_it: impl FnOnce(&mut BTreeSet<String>) -> T) -> T {
+    ctx.data_mut(|data| use_it(data.get_temp_mut_or_default(Id::unique("folded"))))
+}
+
+/// Folds the sections away that the settings name.
+pub fn use_folded(ctx: &Context, saved: &BTreeSet<String>) {
+    folded(ctx, |folded| {
+        if folded != saved {
+            folded.clone_from(saved);
+        }
+    });
+}
+
+/// Brings the settings up to date with what the user folded.
+pub fn read_folded(ctx: &Context, saved: &mut BTreeSet<String>) {
+    folded(ctx, |folded| {
+        if saved != folded {
+            saved.clone_from(folded);
+        }
+    });
+}
+
 /// A titled block in a side panel that folds away when its title is clicked.
-pub fn section(ui: &mut Ui, title: &str, add: impl FnOnce(&mut Ui)) {
+/// `key` names it in the settings.
+pub fn section(ui: &mut Ui, key: &str, title: &str, add: impl FnOnce(&mut Ui)) {
     let palette = Palette::of(ui.ctx());
     // The same section stays folded for every item.
-    let id = eframe::egui::Id::unique(("section", title));
-    let mut is_open = !ui.data(|data| data.get_temp(id)).unwrap_or(false);
+    let id = Id::unique(("section", key));
+    let mut is_open = !folded(ui.ctx(), |folded| folded.contains(key));
+    // Fields need the room in a narrow panel.
+    let (outer, inner) = if ui.available_width() < 230.0 {
+        (6, 8)
+    } else {
+        (8, 10)
+    };
     Frame::new()
-        .inner_margin(Margin::symmetric(14, 5))
+        .fill(palette.card)
+        .corner_radius(RADIUS + 3)
+        .outer_margin(Margin::symmetric(outer, 1))
+        .inner_margin(Margin::symmetric(inner, 6))
         .show(ui, |ui| {
             let width = ui.available_width();
             ui.set_width(width);
             let (rect, response) = ui.allocate_exact_size(vec2(width, 24.0), Sense::click());
             if response.clicked() {
                 is_open = !is_open;
-                ui.data_mut(|data| data.insert_temp(id, !is_open));
+                folded(ui.ctx(), |folded| {
+                    if is_open {
+                        folded.remove(key);
+                    } else {
+                        folded.insert(key.to_owned());
+                    }
+                });
             }
             let hover = motion::hover(&response);
             let turn = motion::toggle(ui.ctx(), id, is_open, motion::NORMAL);
@@ -143,7 +184,7 @@ pub fn section(ui: &mut Ui, title: &str, add: impl FnOnce(&mut Ui)) {
             let painter = ui.painter();
             painter.text(rect.left_center(), Align2::LEFT_CENTER, title, font, color);
             named(&response, title, true);
-            motion::unfold(ui, title, is_open, add);
+            motion::unfold(ui, key, is_open, add);
         });
 }
 

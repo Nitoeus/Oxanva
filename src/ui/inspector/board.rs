@@ -26,7 +26,7 @@ pub fn show(ui: &mut Ui, shared: &mut Shared<'_>) {
         return;
     };
     let strings = shared.strings;
-    section(ui, strings.artboard, |ui| {
+    section(ui, "artboard", strings.artboard, |ui| {
         if component.is_none() {
             let mut name = board.name.clone();
             let field = TextEdit::singleline(&mut name).desired_width(f32::INFINITY);
@@ -57,7 +57,7 @@ pub fn show(ui: &mut Ui, shared: &mut Shared<'_>) {
             viewport(ui, shared, &board);
         }
     });
-    section(ui, strings.background, |ui| {
+    section(ui, "background", strings.background, |ui| {
         ui.horizontal(|ui| {
             let mut is_on = board.background.is_some();
             if switch(ui, &mut is_on, strings.enabled).changed() {
@@ -74,7 +74,9 @@ pub fn show(ui: &mut Ui, shared: &mut Shared<'_>) {
             }
         });
     });
-    section(ui, strings.guides, |ui| guides(ui, shared, &board));
+    section(ui, "guides", strings.guides, |ui| {
+        guides(ui, shared, &board)
+    });
 }
 
 /// Changes an artboard as one step.

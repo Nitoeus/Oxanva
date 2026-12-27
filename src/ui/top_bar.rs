@@ -94,6 +94,7 @@ fn view_settings(ui: &mut Ui, shared: &mut Shared<'_>, state: &mut BarState<'_>)
     }
     ui.add_space(4.0);
     for (icon, command) in [
+        (Icon::Sidebar, Command::ToggleInspector),
         (Icon::Magnet, Command::ToggleSnapping),
         (Icon::Ruler, Command::ToggleRulers),
         (Icon::Grid, Command::ToggleGrid),

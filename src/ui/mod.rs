@@ -1,5 +1,6 @@
 //! Panels, menus and dialogs around the canvas.
 
+pub mod ai;
 pub mod assets;
 pub mod color_button;
 pub mod controls;
@@ -14,6 +15,7 @@ pub mod layers;
 pub mod menu;
 pub mod motion;
 pub mod notice;
+pub mod quick_bar;
 pub mod recent;
 pub mod recovery_dialog;
 pub mod shortcuts;
@@ -39,6 +41,8 @@ pub struct Shared<'a> {
     pub palette: Palette,
     pub view: ViewOptions,
     pub reduce_motion: bool,
+    /// Whether the properties are shown.
+    pub inspector: bool,
     /// Projects that were used last.
     pub recent: &'a [PathBuf],
     /// Commands to run once the panels are done.
@@ -53,6 +57,7 @@ impl Shared<'_> {
             Command::ToggleRulers => self.view.rulers,
             Command::ToggleSnapping => self.view.snapping,
             Command::ToggleMotion => self.reduce_motion,
+            Command::ToggleInspector => self.inspector,
             _ => false,
         }
     }
