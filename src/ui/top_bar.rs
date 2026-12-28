@@ -6,7 +6,7 @@ use crate::canvas::Mode;
 use crate::editor::Command;
 use crate::i18n::Language;
 
-use super::controls::{primary_button, segments};
+use super::controls::{icon_chip, primary_button, segments};
 use super::icons::Icon;
 use super::theme::ThemeChoice;
 use super::widgets::icon_button;
@@ -20,6 +20,10 @@ pub struct BarState<'a> {
     pub theme: &'a mut ThemeChoice,
     pub language: &'a mut Language,
     pub zoom: f32,
+    /// AI programs that can use the open project.
+    pub connected: &'a [&'static str],
+    /// Set when the user wants to change them.
+    pub wants_programs: &'a mut bool,
 }
 
 /// Buttons that open a menu have no background until they are used.
@@ -81,6 +85,7 @@ fn view_settings(ui: &mut Ui, shared: &mut Shared<'_>, state: &mut BarState<'_>)
     if primary_button(ui, strings.export, has_boards).clicked() {
         shared.commands.push(Command::Export);
     }
+    programs(ui, shared, state);
     ui.add_space(4.0);
     let names = Language::ALL.map(|language| (language, language.short_name()));
     segments(ui, state.language, &names);
@@ -93,13 +98,18 @@ fn view_settings(ui: &mut Ui, shared: &mut Shared<'_>, state: &mut BarState<'_>)
         *state.theme = state.theme.toggled();
     }
     ui.add_space(4.0);
+    // In a narrow window, these are only in the menu.
+    let has_room = ui.ctx().content_rect().width() >= 900.0;
+    let optional = [Command::ToggleRulers, Command::ToggleGrid];
     for (icon, command) in [
         (Icon::Sidebar, Command::ToggleInspector),
         (Icon::Magnet, Command::ToggleSnapping),
         (Icon::Ruler, Command::ToggleRulers),
         (Icon::Grid, Command::ToggleGrid),
     ] {
-        command_button(ui, shared, icon, command, true);
+        if has_room || !optional.contains(&command) {
+            command_button(ui, shared, icon, command, true);
+        }
     }
     ui.add_space(2.0);
     ui.scope(|ui| {
@@ -107,6 +117,34 @@ fn view_settings(ui: &mut Ui, shared: &mut Shared<'_>, state: &mut BarState<'_>)
         let zoom = format!("{}%", (state.zoom * 100.0).round());
         ui.menu_button(zoom, |ui| menu::commands(ui, shared, &menu::ZOOM));
     });
+}
+
+/// Which AI programs are connected. Only an icon if there is no room.
+fn programs(ui: &mut Ui, shared: &Shared<'_>, state: &mut BarState<'_>) {
+    let (texts, palette) = (shared.strings.ai(), shared.palette);
+    let label = match state.connected {
+        [] => texts.connect_program.to_owned(),
+        [name] => texts.connected_one.replace("{name}", name),
+        names => {
+            let count = names.len().to_string();
+            texts.connected_many.replace("{count}", &count)
+        }
+    };
+    let is_connected = !state.connected.is_empty();
+    if ui.ctx().content_rect().width() < 1280.0 {
+        if icon_button(ui, &palette, Icon::Plug, &label, is_connected, true).clicked() {
+            *state.wants_programs = true;
+        }
+        return;
+    }
+    let color = if is_connected {
+        palette.guide
+    } else {
+        palette.muted
+    };
+    if icon_chip(ui, Icon::Plug, color, &label).clicked() {
+        *state.wants_programs = true;
+    }
 }
 
 fn modes(ui: &mut Ui, shared: &mut Shared<'_>, mode: &mut Mode) {

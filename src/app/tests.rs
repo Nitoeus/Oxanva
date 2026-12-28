@@ -191,7 +191,9 @@ fn zooming_keeps_the_point_under_the_cursor() {
     }
     assert!(robot.app.canvas.view.zoom > zoom);
     let after = robot.app.canvas.point_at(at).unwrap();
-    assert!((after[0] - before[0]).abs() < 0.5 && (after[1] - before[1]).abs() < 0.5);
+    // The view is drawn at whole pixels.
+    let moved = vec2(after[0] - before[0], after[1] - before[1]) * robot.app.canvas.view.zoom;
+    assert!(moved.abs().max_elem() <= 1.5, "{moved:?}");
 }
 
 /// Text inside a group is typed in place too, without showing it twice.

@@ -42,6 +42,7 @@ pub fn show(ctx: &Context, shared: &mut Shared<'_>, selection: Rect, area: Rect)
     let visuals = &ctx.global_style().visuals;
     let frame = Frame::new()
         .fill(shared.palette.raised)
+        .stroke(visuals.window_stroke)
         .shadow(visuals.popup_shadow)
         .corner_radius(10)
         .inner_margin(PADDING);

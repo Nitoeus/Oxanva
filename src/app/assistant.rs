@@ -4,7 +4,7 @@ use std::sync::mpsc::Receiver;
 
 use crate::ai::live::LiveServer;
 use crate::ai::tools::{Request, Toolbox};
-use crate::ui::ai::{AiDialog, AiShared};
+use crate::ui::ai::{AiDialog, AiShared, ChatAction, Project, StepsAction};
 
 use super::*;
 
@@ -68,6 +68,39 @@ impl App {
         }
     }
 
+    /// Does what the user chose in the conversation.
+    pub(super) fn run_chat_action(&mut self, action: ChatAction) {
+        match action {
+            ChatAction::OpenSettings(tab) => self.ai_dialog = Some(AiDialog::new(tab)),
+            ChatAction::Steps(StepsAction::Undo(before)) => self.editor.undo_to(&before),
+            ChatAction::Steps(StepsAction::Show(before)) => {
+                let boards = self.editor.boards();
+                let changed = boards.iter().filter(|board| {
+                    let old = before.board(board.id);
+                    old.is_none_or(|old| old != *board)
+                });
+                match Bounds::union_all(changed.map(|board| board.bounds)) {
+                    Some(area) => self.canvas.show_area(area),
+                    // Something was removed, or it is on another page.
+                    None => self.zoom_to_fit(),
+                }
+            }
+        }
+    }
+
+    /// What the conversation has to know about the project.
+    pub(super) fn chat_project(&self) -> Project {
+        let selected = match self.editor.selection() {
+            [] => self.editor.board().map(|board| board.name.clone()),
+            [_] => self.editor.single().map(|node| node.name.clone()),
+            ids => Some(ids.len().to_string()),
+        };
+        Project {
+            document: Arc::clone(self.editor.document()),
+            selected,
+        }
+    }
+
     pub(super) fn show_ai_dialog(&mut self, ctx: &Context) {
         let strings = self.strings();
         let mut messages = Vec::new();
@@ -79,7 +112,9 @@ impl App {
                 palette: self.palette,
                 messages: &mut messages,
             };
-            !dialog.show(ctx, &mut shared)
+            let is_open = dialog.show(ctx, &mut shared);
+            self.connected = dialog.connected();
+            !is_open
         });
         self.report(ctx, messages);
     }

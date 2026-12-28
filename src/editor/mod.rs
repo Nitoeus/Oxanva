@@ -125,6 +125,13 @@ impl Editor {
         self.keep_valid();
     }
 
+    /// Undoes everything that happened since `document`.
+    pub fn undo_to(&mut self, document: &Arc<Document>) {
+        if self.history.undo_to(document) {
+            self.keep_valid();
+        }
+    }
+
     pub fn can_undo(&self) -> bool {
         self.history.can_undo()
     }

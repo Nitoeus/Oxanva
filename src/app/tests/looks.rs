@@ -6,7 +6,7 @@ use super::Robot;
 use crate::canvas::Tool;
 use crate::model::{Color, Effect, EffectKind, Node};
 
-const FIRST_SWATCH: Pos2 = pos2(108.0, 143.0);
+const FIRST_SWATCH: Pos2 = pos2(125.0, 160.0);
 
 /// Two rectangles, of which the second is selected.
 fn with_rectangles() -> Robot {

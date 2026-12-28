@@ -196,7 +196,7 @@ pub fn show(
     let left = Rect::from_min_size(area.min, vec2(THICKNESS, area.height()));
     for (index, strip) in [left, top].into_iter().enumerate() {
         let painter = painter.with_clip_rect(painter.clip_rect().intersect(strip));
-        painter.rect_filled(strip, 0.0, palette.bar);
+        painter.rect_filled(strip, 0.0, palette.panel);
         let is_top = index == 1;
         let (start, end, origin) = if is_top {
             (strip.left(), strip.right(), zero.x)
@@ -227,7 +227,7 @@ pub fn show(
         }
     }
     let corner = Rect::from_min_size(area.min, vec2(THICKNESS, THICKNESS));
-    painter.rect_filled(corner, 0.0, palette.bar);
+    painter.rect_filled(corner, 0.0, palette.panel);
 }
 
 /// Text that runs downward, starting at `start`.

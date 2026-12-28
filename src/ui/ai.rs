@@ -2,26 +2,31 @@
 
 mod assistant;
 mod chat;
+mod composer;
 mod dialog;
+mod messages;
 mod programs;
+mod service;
 
-pub use chat::ChatPanel;
+pub use chat::{ChatAction, ChatPanel, Project};
 pub use dialog::{AiDialog, AiTab};
+pub use messages::StepsAction;
 
 use std::path::Path;
 use std::process::Command;
 use std::time::{Duration, Instant};
 
 use eframe::egui::{
-    Button, Color32, Frame, Label, Response, RichText, TextEdit, Ui, WidgetInfo, vec2,
+    Button, Color32, Label, Response, RichText, Sense, TextEdit, Ui, Vec2, WidgetInfo, vec2,
 };
 
 use crate::ai::chat::{AiSettings, Provider, prepare_key_file};
 use crate::i18n::Strings;
 
 use super::controls::drop_down;
-use super::theme::{Palette, RADIUS};
-use super::widgets::FIELD;
+use super::icons::Icon;
+use super::theme::Palette;
+use super::widgets::{FIELD, card_frame};
 use super::{fonts, menu};
 
 /// The key file is read again after this time, because the user changes it in
@@ -115,20 +120,25 @@ fn picker(ui: &mut Ui, shared: &mut AiShared<'_>, width: f32) {
 
 /// Things that belong together in the dialog, on a surface of their own.
 fn block<T>(ui: &mut Ui, add: impl FnOnce(&mut Ui) -> T) -> T {
-    let fill = Palette::of(ui.ctx()).panel;
-    block_on(ui, fill, add)
-}
-
-fn block_on<T>(ui: &mut Ui, fill: Color32, add: impl FnOnce(&mut Ui) -> T) -> T {
-    let frame = Frame::new()
-        .fill(fill)
-        .corner_radius(RADIUS + 3)
-        .inner_margin(12);
-    let shown = frame.show(ui, |ui| {
+    let palette = Palette::of(ui.ctx());
+    let shown = card_frame(&palette).inner_margin(12).show(ui, |ui| {
         ui.set_width(ui.available_width());
         add(ui)
     });
     shown.inner
+}
+
+/// A line of text behind a small icon.
+fn icon_row(ui: &mut Ui, icon: Icon, icon_color: Color32, text: &str, color: Color32) {
+    ui.scope(|ui| {
+        ui.spacing_mut().interact_size.y = 18.0;
+        ui.horizontal(|ui| {
+            ui.spacing_mut().item_spacing.x = 7.0;
+            let (rect, _) = ui.allocate_exact_size(Vec2::splat(14.0), Sense::hover());
+            icon.paint(ui.painter(), rect, icon_color);
+            ui.add(Label::new(RichText::new(text).color(color)).wrap());
+        });
+    });
 }
 
 fn heading(ui: &mut Ui, text: &str) {

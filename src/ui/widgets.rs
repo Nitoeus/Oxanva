@@ -4,11 +4,11 @@ use std::collections::BTreeSet;
 
 use eframe::egui::{
     Align2, Atom, Color32, Context, DragValue, FontId, Frame, Id, Margin, Rect, Response, RichText,
-    Role, Sense, Ui, Vec2, WidgetInfo, vec2,
+    Role, Sense, Stroke, Ui, Vec2, WidgetInfo, vec2,
 };
 
 use super::icons::Icon;
-use super::theme::{Palette, RADIUS};
+use super::theme::{PANEL_RADIUS, Palette, RADIUS};
 use super::{fonts, motion};
 
 pub const ICON_BUTTON: f32 = 28.0;
@@ -82,11 +82,28 @@ pub fn named(response: &Response, name: &str, enabled: bool) {
     response.widget_info(|| WidgetInfo::labeled(Role::Button, enabled, name));
 }
 
+/// The surface of a panel, which floats on the desk.
+pub fn panel_frame(palette: &Palette) -> Frame {
+    Frame::new()
+        .fill(palette.panel)
+        .stroke(Stroke::new(1.0, palette.panel_edge))
+        .corner_radius(PANEL_RADIUS)
+}
+
+/// The surface of things on a panel that belong together.
+pub fn card_frame(palette: &Palette) -> Frame {
+    Frame::new()
+        .fill(palette.card)
+        .stroke(Stroke::new(1.0, palette.card_edge))
+        .corner_radius(RADIUS + 1)
+}
+
 /// The frame of a dialog.
 pub fn dialog_frame(ctx: &Context) -> Frame {
     let visuals = &ctx.global_style().visuals;
     Frame::new()
         .fill(visuals.window_fill)
+        .stroke(visuals.window_stroke)
         .shadow(visuals.window_shadow)
         .corner_radius(visuals.window_corner_radius)
         .inner_margin(24)
@@ -147,13 +164,11 @@ pub fn section(ui: &mut Ui, key: &str, title: &str, add: impl FnOnce(&mut Ui)) {
     let mut is_open = !folded(ui.ctx(), |folded| folded.contains(key));
     // Fields need the room in a narrow panel.
     let (outer, inner) = if ui.available_width() < 230.0 {
-        (6, 8)
+        (4, 7)
     } else {
         (8, 10)
     };
-    Frame::new()
-        .fill(palette.card)
-        .corner_radius(RADIUS + 3)
+    card_frame(&palette)
         .outer_margin(Margin::symmetric(outer, 1))
         .inner_margin(Margin::symmetric(inner, 6))
         .show(ui, |ui| {

@@ -13,6 +13,9 @@ pub const RADIUS: u8 = 7;
 pub const SPACE: f32 = 8.0;
 pub const BAR_HEIGHT: f32 = 46.0;
 pub const PANEL_WIDTH: f32 = 256.0;
+/// Between the panels, and between them and the edge of the window.
+pub const GAP: f32 = 8.0;
+pub const PANEL_RADIUS: u8 = 10;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -42,17 +45,24 @@ macro_rules! palette {
 }
 
 palette! {
-    canvas: 0x0F0F10, 0xE4E4E7;
-    /// Top bar, tools and status bar.
-    bar: 0x1B1B1D, 0xFAFAFA;
-    panel: 0x1B1B1D, 0xF3F3F5;
+    /// Behind the panels.
+    desk: 0x0C0C0E, 0xD9D9DE;
+    canvas: 0x141417, 0xE5E5E9;
+    /// Panels, with an edge that is barely lighter or darker.
+    panel: 0x1D1D21, 0xF5F5F7;
+    panel_edge: 0x232327, 0xEEEEF1;
     /// Sections of a panel.
-    card: 0x232326, 0xFFFFFF;
+    card: 0x26262B, 0xFFFFFF;
+    card_edge: 0x2B2B30, 0xF3F3F5;
     /// Menus, dialogs and messages.
-    raised: 0x232326, 0xFFFFFF;
-    field: 0x2F2F33, 0xECECEE;
-    control: 0x2F2F33, 0xECECEE;
+    raised: 0x232327, 0xFFFFFF;
+    raised_edge: 0x2B2B30, 0xEEEEF1;
+    /// Where something is typed.
+    field: 0x161619, 0xECECEF;
+    field_edge: 0x1C1C20, 0xE7E7EA;
+    control: 0x303036, 0xE8E8EC;
     hover: 0x3D3D42, 0xDFDFE3;
+    /// Thin lines within a surface.
     border: 0x36363A, 0xDCDCE0;
     text: 0xEDEDEF, 0x1D1D20;
     muted: 0x9C9CA3, 0x66666E;
@@ -60,6 +70,7 @@ palette! {
     on_accent: 0x47122A, 0xFFFFFF;
     /// Behind whatever is selected.
     select: 0x46313A, 0xEBD1DC;
+    select_edge: 0x4B353F, 0xE6C9D5;
     on_select: 0xF9BCD2, 0x8C2350;
     /// Smart guides and measured distances.
     guide: 0x5DCAA5, 0x0F6E56;
@@ -177,7 +188,7 @@ fn visuals(palette: &Palette, base: Visuals) -> Visuals {
         error_fg_color: palette.error,
         panel_fill: palette.panel,
         window_fill: palette.raised,
-        window_stroke: Stroke::NONE,
+        window_stroke: Stroke::new(1.0, palette.raised_edge),
         window_shadow: shadow,
         popup_shadow: shadow,
         window_corner_radius: CornerRadius::same(14),

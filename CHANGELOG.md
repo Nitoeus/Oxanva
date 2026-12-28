@@ -1,5 +1,25 @@
 # Changelog · Sürüm geçmişi
 
+## Oxanva 1.2.0
+
+### English
+
+- New look: floating panels with soft edges and clearer depth, in the dark and light theme
+- The assistant lists what it did in one card; undo a whole answer at once, or show what changed
+- The assistant shows which AI is ready, and what is selected
+- Simpler window for connecting an AI: use your own program, or chat in Oxanva
+- The bar at the top shows whether an AI program is connected
+
+### Türkçe
+
+- Yeni görünüm: yumuşak kenarlı, aralıklı paneller ve daha belirgin derinlik, koyu ve açık temada
+- Asistan yaptıklarını tek kartta listeler; cevabın tamamını tek seferde geri alın veya değişenleri gösterin
+- Asistan hangi yapay zekanın hazır olduğunu ve neyin seçili olduğunu gösterir
+- Yapay zeka bağlamak için daha sade pencere: kendi programınızı kullanın veya Oxanva içinde sohbet edin
+- Üst çubuk bir yapay zeka programının bağlı olup olmadığını gösterir
+
+`Setup`: installer / kurulum · `Portable`: no installation / kurulumsuz · `SHA256SUMS.txt`: checksums / doğrulama değerleri
+
 ## Oxanva 1.1.0
 
 ### English

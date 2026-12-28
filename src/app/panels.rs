@@ -1,12 +1,13 @@
 //! Places the panels around the canvas.
 
-use eframe::egui::{Id, Popup, Rect, RichText, UiBuilder, vec2};
+use eframe::egui::{Id, Popup, Rect, RichText, Stroke, StrokeKind, UiBuilder, vec2};
 
 use crate::ai::chat::Chat;
 use crate::ui::ai::AiShared;
 use crate::ui::controls::{primary_button, segments_sized};
 use crate::ui::icons::Icon;
-use crate::ui::widgets::empty;
+use crate::ui::theme::PANEL_RADIUS;
+use crate::ui::widgets::{empty, panel_frame};
 
 use super::*;
 
@@ -15,10 +16,19 @@ impl App {
         let strings = self.strings();
         let palette = self.palette;
         let is_wide = ui.max_rect().width() >= 1000.0;
-        let side = if is_wide { PANEL_WIDTH } else { 208.0 };
-        let panel = Frame::new().fill(palette.panel);
-        let outer = Frame::new().fill(palette.bar);
-        let bar = outer.inner_margin(Margin::symmetric(8, 0));
+        let side = if is_wide { PANEL_WIDTH } else { 216.0 };
+        let gap = GAP as i8;
+        // Every panel keeps its distance to the left and to the one above.
+        let panel = panel_frame(&palette).outer_margin(Margin {
+            left: gap,
+            top: gap,
+            ..Margin::ZERO
+        });
+        let desk = ui.max_rect();
+        ui.painter().rect_filled(desk, 0.0, palette.desk);
+        let project = self.chat_project();
+        self.chat.receive(strings, &project.document);
+        let (mut action, mut wants_programs) = (None, false);
         let zoom = self.canvas.view.zoom;
         let view = self.settings.view;
         let is_labeled = is_wide && ui.max_rect().height() >= toolbar::LABELED_HEIGHT;
@@ -36,21 +46,30 @@ impl App {
 
         Panel::top("bar")
             .show_separator_line(false)
-            .exact_size(BAR_HEIGHT)
-            .frame(bar)
+            .exact_size(BAR_HEIGHT + GAP)
+            .frame(
+                panel
+                    .outer_margin(Margin {
+                        bottom: 0,
+                        ..Margin::same(gap)
+                    })
+                    .inner_margin(Margin::symmetric(8, 0)),
+            )
             .show(ui, |ui| {
                 let state = BarState {
                     mode: &mut self.mode,
                     theme: &mut self.settings.theme,
                     language: &mut self.settings.language,
                     zoom,
+                    connected: &self.connected,
+                    wants_programs: &mut wants_programs,
                 };
                 top_bar::show(ui, &mut shared, state);
             });
         Panel::bottom("status")
             .show_separator_line(false)
             .exact_size(24.0)
-            .frame(bar)
+            .frame(Frame::new().inner_margin(Margin::symmetric(gap, 0)))
             .show(ui, |ui| {
                 let hint = match self.mode {
                     Mode::Prototype => strings.hint_prototype,
@@ -68,11 +87,10 @@ impl App {
                     }
                 });
             });
-        let tools = outer.inner_margin(Margin::symmetric(0, 8));
         Panel::left("tools")
             .show_separator_line(false)
-            .exact_size(toolbar::width(is_labeled))
-            .frame(tools)
+            .exact_size(toolbar::width(is_labeled) + GAP)
+            .frame(panel.inner_margin(Margin::symmetric(0, 8)))
             .show(ui, |ui| {
                 let can_draw = shared.editor.board().is_some() && self.mode == Mode::Design;
                 let active = self.canvas.tool();
@@ -84,8 +102,8 @@ impl App {
             });
         Panel::left("left")
             .show_separator_line(false)
-            .default_size(side)
-            .size_range(200.0..=420.0)
+            .default_size(side + GAP)
+            .size_range(208.0..=428.0)
             .frame(panel.inner_margin(Margin::symmetric(0, 8)))
             .show(ui, |ui| {
                 ui.horizontal(|ui| {
@@ -130,18 +148,20 @@ impl App {
                         let start = |provider| {
                             Chat::start(provider, toolbox, move || ctx.request_repaint())
                         };
-                        if let Some(tab) = self.chat.show(ui, &mut shared, start) {
-                            self.ai_dialog = Some(AiDialog::new(tab));
-                        }
+                        action = self.chat.show(ui, &mut shared, &project, start);
                     }
                 }
             });
         if self.settings.inspector {
             Panel::right("inspector")
                 .show_separator_line(false)
-                .default_size(side)
-                .size_range(200.0..=420.0)
-                .frame(panel)
+                .default_size(side + GAP)
+                .size_range(208.0..=428.0)
+                .frame(panel.outer_margin(Margin {
+                    right: gap,
+                    top: gap,
+                    ..Margin::ZERO
+                }))
                 .show(ui, |ui| {
                     let fonts = FONTS.get().map_or(&[][..], Vec::as_slice);
                     let id = Id::unique("inspector mode");
@@ -151,7 +171,10 @@ impl App {
                 });
         }
         CentralPanel::default()
-            .frame(Frame::new().fill(palette.canvas))
+            .frame(Frame::new().outer_margin(Margin {
+                bottom: 0,
+                ..Margin::same(gap)
+            }))
             .show(ui, |ui| {
                 let stage = Stage {
                     editor: &mut *shared.editor,
@@ -161,6 +184,13 @@ impl App {
                     strings,
                 };
                 let response = self.canvas.show(ui, stage);
+                // The canvas draws into its corners; this covers them again.
+                let area = response.rect;
+                let cover = Stroke::new(GAP - 2.0, palette.desk);
+                let edge = Stroke::new(1.0, palette.panel_edge);
+                let painter = ui.painter();
+                painter.rect_stroke(area, PANEL_RADIUS, cover, StrokeKind::Outside);
+                painter.rect_stroke(area, PANEL_RADIUS, edge, StrokeKind::Inside);
                 if shared.editor.boards().is_empty() {
                     let middle = ui.min_rect().center() - vec2(150.0, 90.0);
                     let area = Rect::from_min_size(middle, vec2(300.0, 180.0));
@@ -181,6 +211,13 @@ impl App {
         let is_calm = self.mode == Mode::Design && !Popup::is_any_open(ui.ctx());
         if is_calm && let Some((selection, area)) = selected.and_then(|b| self.canvas.at_rest(b)) {
             quick_bar::show(ui.ctx(), &mut shared, selection, area);
+        }
+        if let Some(action) = action {
+            self.run_chat_action(action);
+            ui.ctx().request_repaint();
+        }
+        if wants_programs {
+            self.ai_dialog = Some(AiDialog::new(AiTab::Programs));
         }
         self.report(ui.ctx(), messages);
         self.drop_component(ui.ctx());

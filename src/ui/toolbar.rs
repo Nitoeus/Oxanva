@@ -16,7 +16,7 @@ const BUTTON: f32 = 34.0;
 const LABELED_BUTTON: f32 = 46.0;
 const GAP: f32 = 3.0;
 /// Height of a window with enough room for the names.
-pub const LABELED_HEIGHT: f32 = 690.0;
+pub const LABELED_HEIGHT: f32 = 712.0;
 
 fn icon(tool: Tool) -> Icon {
     match tool {
@@ -96,7 +96,10 @@ pub fn show(
     let size = if is_labeled {
         vec2(width(true) - 8.0, LABELED_BUTTON)
     } else {
-        Vec2::splat(BUTTON)
+        // A low window still has to show every tool.
+        let count = TOOLS.len() as f32 + 1.0;
+        let room = (ui.available_height() + GAP) / count - GAP;
+        Vec2::splat(room.floor().clamp(24.0, BUTTON))
     };
     let look = Look { size, is_labeled };
     let sense = |enabled| {

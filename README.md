@@ -46,7 +46,7 @@ Oxanva is a desktop design app written in Rust. Draw screens, turn repeating par
 
 Optional, and with the AI you like. It adds artboards, shapes, texts, components and links to the open project, looks at the result, and every step can be undone.
 
-- **AI programs, through MCP:** press **Connect a program** in the **Assistant** tab and choose Claude Code, Claude Desktop, ChatGPT and Codex, Google Antigravity, Gemini CLI, Cursor or VS Code. No API key is needed. For other programs, copy the MCP entry; it runs `oxanva mcp`.
+- **AI programs, through MCP:** press **Connect a program** at the top of the window and choose Claude Code, Claude Desktop, ChatGPT and Codex, Google Antigravity, Gemini CLI, Cursor or VS Code. No API key is needed. For other programs, copy the MCP entry; it runs `oxanva mcp`.
 - **Assistant inside the app:** Claude, Gemini, ChatGPT, OpenRouter, DeepSeek, Mistral, local models through Ollama, or any OpenAI-compatible service. **Add key** opens the file for your API key; environment variables work too, see [.env.example](.env.example). The service bills its use.
 
 ## Export

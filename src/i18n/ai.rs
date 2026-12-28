@@ -19,7 +19,28 @@ macro_rules! texts {
 
 texts! {
     tab: "Assistant", "Asistan";
-    title: "AI", "Yapay zeka";
+    title: "Connect an AI", "Yapay zekayı bağla";
+    question: "How do you want to use it?", "Nasıl kullanmak istiyorsun?";
+    own_program: "With my own program", "Kendi programımla";
+    own_program_hint: "Claude Code, Codex, Cursor… No key needed",
+        "Claude Code, Codex, Cursor… Anahtar gerekmez";
+    in_app: "Chat in Oxanva", "Oxanva içinde sohbet";
+    in_app_hint: "With an API key or a model on this computer",
+        "API anahtarı veya bu bilgisayardaki bir modelle";
+    ready: "Ready", "Hazır";
+    working: "Working", "Çalışıyor";
+    needs_key: "Key missing", "Anahtar gerekli";
+    needs_model: "Model missing", "Model gerekli";
+    steps: "What was done", "Yapılanlar";
+    undo_answer: "Undo", "Geri al";
+    show_changes: "Show", "Göster";
+    selected: "Selected: {name}", "Seçili: {name}";
+    connected_one: "{name} connected", "{name} bağlı";
+    connected_many: "{count} AI programs", "{count} yapay zeka bağlı";
+    found: "Found on this computer", "Bu bilgisayarda bulundu";
+    not_found: "Not found: {count}", "Bulunamayan: {count}";
+    restart_hint: "Restart the program after connecting it.",
+        "Bağladıktan sonra o programı yeniden başlat.";
     settings: "AI settings", "Yapay zeka ayarları";
     new_chat: "New chat", "Yeni sohbet";
     send: "Send", "Gönder";
@@ -63,7 +84,6 @@ texts! {
     key_name: "Key variable", "Anahtar adı";
     key_name_hint: "MY_API_KEY, empty if not needed", "MY_API_KEY, gerekmiyorsa boş";
     add: "Add", "Ekle";
-    programs: "Programs (MCP)", "Programlar (MCP)";
     live: "Let AI programs edit the open project",
         "Yapay zeka programları açık projeyi düzenleyebilsin";
     live_hint: "Works through MCP on this computer only.",
@@ -73,10 +93,9 @@ texts! {
     connected: "Connected", "Bağlı";
     elsewhere: "Uses another copy", "Başka kopyaya bağlı";
     unreadable: "Not possible", "Yapılamıyor";
-    not_installed: "Not found", "Bulunamadı";
     restart_program: "Done. Restart the program to apply it.",
         "Tamam. Geçerli olması için o programı yeniden başlat.";
-    other_program: "Another program", "Başka bir program";
+    other_program: "Another program?", "Başka bir program mı?";
     other_program_hint:
         "Paste this entry into the MCP settings of any program that supports local servers.",
         "Bu kaydı, yerel sunucu destekleyen herhangi bir programın MCP ayarlarına yapıştır.";
@@ -92,27 +111,73 @@ impl Strings {
         }
     }
 
-    /// What the assistant is doing while it uses a tool.
-    pub fn ai_tool(&self, tool: &str) -> &'static str {
-        let (english, turkish) = match tool {
-            "get_document" => ("Looking at the project", "Projeye bakıyor"),
-            "get_nodes" => ("Looking at layers", "Katmanlara bakıyor"),
-            "render_preview" => ("Checking the result", "Sonucu kontrol ediyor"),
-            "add_artboards" => ("Adding artboards", "Çalışma alanı ekliyor"),
-            "update_artboards" => ("Changing artboards", "Çalışma alanlarını değiştiriyor"),
-            "add_nodes" => ("Adding layers", "Katman ekliyor"),
-            "update_nodes" => ("Changing layers", "Katmanları değiştiriyor"),
-            "delete_items" => ("Deleting", "Siliyor"),
-            "duplicate" => ("Duplicating", "Çoğaltıyor"),
-            "group_nodes" => ("Grouping", "Grupluyor"),
-            "ungroup" => ("Ungrouping", "Grubu çözüyor"),
-            "create_component" => ("Creating a component", "Bileşen oluşturuyor"),
-            "add_component_state" => ("Adding a state", "Durum ekliyor"),
-            "set_colors" => ("Changing colors", "Renkleri değiştiriyor"),
-            "add_links" => ("Connecting screens", "Ekranları bağlıyor"),
-            "undo" => ("Undoing", "Geri alıyor"),
-            _ => ("Working", "Çalışıyor"),
+    /// What the assistant is doing with a tool, or what it did.
+    pub fn ai_tool(&self, tool: &str, is_done: bool) -> &'static str {
+        let [doing, done] = match tool {
+            "get_document" => [
+                ("Looking at the project", "Projeye bakıyor"),
+                ("Looked at the project", "Projeye baktı"),
+            ],
+            "get_nodes" => [
+                ("Looking at layers", "Katmanlara bakıyor"),
+                ("Looked at layers", "Katmanlara baktı"),
+            ],
+            "render_preview" => [
+                ("Checking the result", "Sonucu kontrol ediyor"),
+                ("Checked the result", "Sonucu kontrol etti"),
+            ],
+            "add_artboards" => [
+                ("Adding artboards", "Çalışma alanı ekliyor"),
+                ("Added artboards", "Çalışma alanı ekledi"),
+            ],
+            "update_artboards" => [
+                ("Changing artboards", "Çalışma alanlarını değiştiriyor"),
+                ("Changed artboards", "Çalışma alanlarını değiştirdi"),
+            ],
+            "add_nodes" => [
+                ("Adding layers", "Katman ekliyor"),
+                ("Added layers", "Katman ekledi"),
+            ],
+            "update_nodes" => [
+                ("Changing layers", "Katmanları değiştiriyor"),
+                ("Changed layers", "Katmanları değiştirdi"),
+            ],
+            "delete_items" => [("Deleting", "Siliyor"), ("Deleted something", "Sildi")],
+            "duplicate" => [
+                ("Duplicating", "Çoğaltıyor"),
+                ("Duplicated something", "Çoğalttı"),
+            ],
+            "group_nodes" => [("Grouping", "Grupluyor"), ("Grouped layers", "Grupladı")],
+            "ungroup" => [
+                ("Ungrouping", "Grubu çözüyor"),
+                ("Ungrouped layers", "Grubu çözdü"),
+            ],
+            "create_component" => [
+                ("Creating a component", "Bileşen oluşturuyor"),
+                ("Created a component", "Bileşen oluşturdu"),
+            ],
+            "add_component_state" => [
+                ("Adding a state", "Durum ekliyor"),
+                ("Added a state", "Durum ekledi"),
+            ],
+            "set_colors" => [
+                ("Changing colors", "Renkleri değiştiriyor"),
+                ("Changed colors", "Renkleri değiştirdi"),
+            ],
+            "add_links" => [
+                ("Connecting screens", "Ekranları bağlıyor"),
+                ("Connected screens", "Ekranları bağladı"),
+            ],
+            "undo" => [
+                ("Undoing", "Geri alıyor"),
+                ("Undid a step", "Bir adımı geri aldı"),
+            ],
+            _ => [
+                ("Working", "Çalışıyor"),
+                ("Finished a step", "Bir adımı bitirdi"),
+            ],
         };
+        let (english, turkish) = if is_done { done } else { doing };
         self.pick(english, turkish)
     }
 }
@@ -127,7 +192,7 @@ mod tests {
         for (name, english, turkish) in ALL {
             assert!(!english.is_empty() && !turkish.is_empty(), "{name}");
             assert_ne!(english, turkish, "{name}");
-            for place in ["{name}", "{key}", "{host}"] {
+            for place in ["{name}", "{key}", "{host}", "{count}"] {
                 assert_eq!(english.contains(place), turkish.contains(place), "{name}");
             }
         }
@@ -138,7 +203,12 @@ mod tests {
         let strings = Language::En.strings();
         for tool in definitions() {
             if is_offered(tool.name) {
-                assert_ne!(strings.ai_tool(tool.name), "Working", "{}", tool.name);
+                assert_ne!(
+                    strings.ai_tool(tool.name, false),
+                    "Working",
+                    "{}",
+                    tool.name
+                );
             }
         }
     }

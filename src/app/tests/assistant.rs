@@ -8,7 +8,7 @@ use serde_json::json;
 use super::*;
 use crate::ai::connect::programs;
 use crate::io::TestFolder;
-use crate::ui::ai::{AiDialog, AiTab};
+use crate::ui::ai::{AiDialog, AiTab, ChatAction, StepsAction};
 
 fn with_rectangle() -> Robot {
     let mut robot = Robot::with_board();
@@ -154,4 +154,54 @@ fn sections_and_the_panel_stay_as_they_were_left() {
         .run_command(&robot.ctx.clone(), Command::ToggleInspector);
     robot.frame(vec![]);
     assert!(robot.app.canvas.point_at(edge).is_some());
+}
+
+#[test]
+fn an_answer_is_undone_as_a_whole() {
+    let mut robot = with_rectangle();
+    robot.app.left_tab = LeftTab::Assistant;
+    let before = Arc::clone(robot.app.editor.document());
+    for name in ["One", "Two"] {
+        robot.app.editor.add_board(name, [100.0, 100.0]);
+    }
+    let after = Arc::clone(robot.app.editor.document());
+    let tools = ["add_artboards"];
+    robot
+        .app
+        .chat
+        .replay("Two boards", &tools, [&before, &after]);
+
+    // Changes that the user makes later are not lost with it.
+    let texts = robot.app.strings().ai();
+    robot
+        .app
+        .editor
+        .edit(|document| document.name = "Mine".into());
+    assert!(robot.control(texts.undo_answer).is_none());
+    assert!(robot.control(texts.show_changes).is_none());
+    robot.press(Modifiers::COMMAND, Key::Z);
+
+    let zoom = robot.app.canvas.view.zoom;
+    let show = robot.control(texts.show_changes).unwrap();
+    robot.click(show);
+    robot.frame(vec![]);
+    robot.frame(vec![]);
+    assert!(
+        robot.app.canvas.view.zoom != zoom,
+        "looks at the new boards"
+    );
+    robot
+        .app
+        .run_chat_action(ChatAction::Steps(StepsAction::Undo(before)));
+    assert_eq!(robot.app.editor.document().artboards.len(), 1);
+    assert!(robot.control(texts.show_changes).is_none());
+}
+
+#[test]
+fn the_bar_shows_connected_programs() {
+    let mut robot = Robot::with_board();
+    let texts = robot.app.strings().ai();
+    assert!(robot.control(texts.connect_program).is_some());
+    robot.app.connected = vec!["Cursor"];
+    assert!(robot.control("Cursor connected").is_some());
 }

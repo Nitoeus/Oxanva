@@ -110,6 +110,20 @@ impl History {
         }
     }
 
+    /// Goes back to an earlier state, which can be redone step by step.
+    /// Returns `false` if it is not in the past.
+    pub fn undo_to(&mut self, target: &Arc<Document>) -> bool {
+        self.end_gesture();
+        let place = self.past.iter().rposition(|step| Arc::ptr_eq(step, target));
+        let Some(place) = place else {
+            return false;
+        };
+        while self.past.len() > place {
+            self.undo();
+        }
+        true
+    }
+
     fn push(&mut self, previous: Arc<Document>) {
         self.past.push(previous);
         self.future.clear();
@@ -160,6 +174,20 @@ mod tests {
         history.undo();
         history.edit(renamed("c"));
         assert!(!history.can_redo());
+    }
+
+    #[test]
+    fn several_steps_are_undone_at_once() {
+        let mut history = History::new(Document::new("a"));
+        history.edit(renamed("b"));
+        let target = Arc::clone(history.present());
+        history.edit(renamed("c"));
+        history.edit(renamed("d"));
+        assert!(history.undo_to(&target));
+        assert_eq!(history.present().name, "b");
+        assert!(!history.undo_to(&target), "it is the present now");
+        history.redo();
+        assert_eq!(history.present().name, "c");
     }
 
     #[test]

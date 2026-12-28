@@ -54,6 +54,7 @@ impl Notice {
                 ui.multiply_opacity(shown);
                 Frame::new()
                     .fill(palette.raised)
+                    .stroke(ui.visuals().window_stroke)
                     .shadow(ui.visuals().popup_shadow)
                     .corner_radius(11)
                     .inner_margin(vec2(14.0, 10.0))

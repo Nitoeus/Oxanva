@@ -8,7 +8,7 @@ use crate::ops::find::{Search, replace};
 
 use super::controls::{chip, primary_button};
 use super::icons::Icon;
-use super::theme::{BAR_HEIGHT, Palette};
+use super::theme::{BAR_HEIGHT, GAP, Palette};
 use super::widgets::{ICON_BUTTON, dialog_frame, icon_button};
 
 const WIDTH: f32 = 380.0;
@@ -38,7 +38,7 @@ impl FindPanel {
     ) -> bool {
         let mut is_open = true;
         Area::new(Id::unique("find"))
-            .anchor(Align2::CENTER_TOP, vec2(0.0, BAR_HEIGHT + 12.0))
+            .anchor(Align2::CENTER_TOP, vec2(0.0, BAR_HEIGHT + GAP + 12.0))
             .show(ctx, |ui| {
                 dialog_frame(ctx).inner_margin(14).show(ui, |ui| {
                     ui.set_width(WIDTH);

@@ -3,8 +3,8 @@
 use std::sync::Arc;
 
 use eframe::egui::{
-    Color32, ComboBox, Galley, Rect, Response, Role, Sense, TextStyle, Ui, Vec2, WidgetInfo, pos2,
-    vec2,
+    Color32, ComboBox, Galley, Rect, Response, Role, Sense, Stroke, StrokeKind, TextStyle, Ui,
+    Vec2, WidgetInfo, pos2, vec2,
 };
 
 use super::icons::Icon;
@@ -140,6 +140,30 @@ pub fn chip(ui: &mut Ui, is_on: bool, label: &str) -> Response {
     centered(ui, rect, galley, color);
     let enabled = ui.is_enabled();
     response.widget_info(|| WidgetInfo::selected(Role::CheckBox, enabled, is_on, label));
+    response
+}
+
+/// A button with an icon in a color of its own.
+pub fn icon_chip(ui: &mut Ui, icon: Icon, color: Color32, label: &str) -> Response {
+    let palette = Palette::of(ui.ctx());
+    let galley = layout(ui, label);
+    let size = vec2(galley.size().x + 38.0, 30.0);
+    let (rect, response) = ui.allocate_exact_size(size, Sense::click());
+    let fill = palette
+        .card
+        .lerp_to_gamma(palette.hover, motion::hover(&response));
+    let edge = Stroke::new(1.0, palette.card_edge);
+    let painter = ui.painter();
+    painter.rect(rect, RADIUS, fill, edge, StrokeKind::Inside);
+    let place = rect.left_center() + vec2(16.0, 0.0);
+    icon.paint(
+        painter,
+        Rect::from_center_size(place, Vec2::splat(15.0)),
+        color,
+    );
+    let at = pos2(rect.left() + 28.0, rect.center().y - galley.size().y / 2.0);
+    painter.galley(at, galley, palette.text);
+    named(&response, label, ui.is_enabled());
     response
 }
 

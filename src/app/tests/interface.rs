@@ -5,22 +5,25 @@ use super::*;
 #[test]
 fn the_bar_switches_mode_language_and_theme() {
     let mut robot = Robot::with_board();
-    robot.click(pos2(1180.0, 24.0));
+    let at = robot.control(Language::En.strings().switch_theme).unwrap();
+    robot.click(at);
     let light = crate::ui::theme::ThemeChoice::Light;
     assert_eq!(robot.app.settings.theme, light);
     robot.frame(vec![]);
     assert_eq!(robot.app.palette, light.palette());
-    robot.click(pos2(670.0, 24.0));
+    let at = robot.control("Prototype").unwrap();
+    robot.click(at);
     assert_eq!(robot.app.mode, Mode::Prototype);
     // All events of a click can also arrive at once.
-    let at = pos2(1258.0, 24.0);
+    let at = robot.control("TR").unwrap();
     robot.frame(vec![
         Event::PointerMoved(at),
         Robot::button(at, true, Modifiers::NONE),
         Robot::button(at, false, Modifiers::NONE),
     ]);
     assert_eq!(robot.app.settings.language, Language::Tr);
-    robot.click(pos2(25.0, 24.0));
+    let at = robot.control("Dosya").unwrap();
+    robot.click(at);
     assert!(eframe::egui::Popup::is_any_open(&robot.ctx));
 }
 
@@ -30,9 +33,10 @@ fn animations_do_not_swallow_clicks() {
     let mut robot = Robot::with_board();
     robot.pace = 1.0 / 60.0;
     let start = robot.app.settings.theme;
+    let switch = robot.control(Language::En.strings().switch_theme).unwrap();
     for round in 0..6 {
         let before = robot.app.settings.theme;
-        robot.click(pos2(1180.0, 24.0));
+        robot.click(switch);
         assert_eq!(robot.app.settings.theme, before.toggled(), "round {round}");
         // Some rounds leave enough time for the tooltip to appear.
         for _ in 0..round * 20 {
@@ -41,7 +45,8 @@ fn animations_do_not_swallow_clicks() {
     }
     assert_eq!(robot.app.settings.theme, start);
 
-    robot.click(pos2(40.0, 24.0));
+    let at = robot.control("File").unwrap();
+    robot.click(at);
     assert!(eframe::egui::Popup::is_any_open(&robot.ctx));
     robot.press(Modifiers::NONE, Key::Escape);
     assert!(!eframe::egui::Popup::is_any_open(&robot.ctx));
@@ -138,8 +143,8 @@ fn every_selection_can_be_shown() {
             robot.frame(vec![]);
             robot.frame(vec![]);
             let edges = [
-                toolbar::width(true) + PANEL_WIDTH,
-                SIZE.x - PANEL_WIDTH - 1.0,
+                toolbar::width(true) + PANEL_WIDTH + 3.0 * GAP,
+                SIZE.x - PANEL_WIDTH - 2.0 * GAP - 1.0,
             ];
             for x in edges {
                 let is_canvas = robot.app.canvas.point_at(pos2(x + 0.5, 400.0));
