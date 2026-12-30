@@ -1,7 +1,9 @@
 //! AI access to the open project. Every tool changes it through the editor, so
 //! each AI edit can be inspected, changed and undone by hand.
 
+pub mod activity;
 pub mod chat;
+pub mod check;
 pub mod connect;
 pub mod live;
 pub mod mcp;

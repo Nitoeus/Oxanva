@@ -122,6 +122,7 @@ impl ExportDialog {
                     Format::Png => "PNG",
                     Format::Svg => "SVG",
                     Format::Pdf => "PDF",
+                    Format::Html => "HTML",
                     Format::Css => "CSS",
                     Format::GameJson => strings.game_json,
                 };

@@ -63,9 +63,15 @@ pub struct Request {
     args: Value,
     reply: Sender<Result<Answer, String>>,
     deadline: Instant,
+    client: Option<String>,
 }
 
 impl Request {
+    /// The connected program that asks. `None` for the chat in the window.
+    pub fn client(&self) -> Option<&str> {
+        self.client.as_deref()
+    }
+
     /// Runs the tool unless nobody waits for the result any more.
     pub fn answer(self, editor: &mut Editor) {
         if Instant::now() < self.deadline
@@ -88,18 +94,33 @@ enum Host {
 
 /// Runs tool calls against a project.
 #[derive(Clone)]
-pub struct Toolbox(Host);
+pub struct Toolbox {
+    host: Host,
+    client: Option<String>,
+}
 
 impl Toolbox {
     /// Passes calls on to whoever holds the receiver. `wake` tells them.
     pub fn for_window(wake: impl Fn() + Send + Sync + 'static) -> (Self, Receiver<Request>) {
         let (sender, receiver) = mpsc::channel();
-        (Self(Host::Window(sender, Arc::new(wake))), receiver)
+        (Self::new(Host::Window(sender, Arc::new(wake))), receiver)
     }
 
     pub fn in_memory() -> Self {
         let editor = Editor::new(Document::new("Untitled"), None);
-        Self(Host::Memory(Arc::new(Mutex::new(editor))))
+        Self::new(Host::Memory(Arc::new(Mutex::new(editor))))
+    }
+
+    fn new(host: Host) -> Self {
+        Self { host, client: None }
+    }
+
+    /// The same tools, used by a connected program.
+    pub fn for_client(&self, name: &str) -> Self {
+        Self {
+            host: self.host.clone(),
+            client: Some(name.to_owned()),
+        }
     }
 
     /// Like `call`, but never reads or writes files.
@@ -114,7 +135,7 @@ impl Toolbox {
     }
 
     pub fn call(&self, tool: &str, args: Value) -> Result<ToolOutput, String> {
-        let answer = match &self.0 {
+        let answer = match &self.host {
             Host::Memory(editor) => {
                 // An edit replaces the document in one step, so a panic leaves
                 // nothing half done.
@@ -130,6 +151,7 @@ impl Toolbox {
                     args,
                     reply,
                     deadline: Instant::now() + PATIENCE,
+                    client: self.client.clone(),
                 };
                 requests
                     .send(request)
@@ -145,7 +167,7 @@ impl Toolbox {
 
     #[cfg(test)]
     pub fn document(&self) -> Arc<Document> {
-        match &self.0 {
+        match &self.host {
             Host::Memory(editor) => Arc::clone(editor.lock().unwrap().document()),
             Host::Window(..) => panic!("the window has the document"),
         }

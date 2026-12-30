@@ -132,7 +132,7 @@ fn editing() -> Vec<ToolDef> {
         ),
         tool(
             "add_nodes",
-            "Adds items to an artboard or group, from the bottom to the top. x and y are relative to the upper left corner of the parent. A button is a group of a rectangle and a text of the same size with align center and vertical_align middle. Use a group with a stack layout for rows and lists, and type svg for icons and drawings. Returns the new ids and sizes.",
+            "Adds items to an artboard or group, from the bottom to the top. x and y are relative to the upper left corner of the parent. A button is a group of a rectangle and a text of the same size with align center and vertical_align middle. Use a group with a stack layout for rows and lists, and type svg for icons and drawings. Screens for phones and the web need anchors to fit other sizes: stretch for bars, cards, fields and wide buttons, and also for the background and the text inside such a group; end for what sits on the right or at the bottom. Returns the new ids and sizes.",
             object(
                 json!({
                     "parent": { "type": "integer", "description": "Artboard, component state or group; the current artboard if missing." },

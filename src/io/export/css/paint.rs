@@ -13,6 +13,24 @@ pub fn css_color(color: Color) -> String {
 }
 
 impl Writer<'_> {
+    /// A color, by the name of the palette color it follows.
+    pub(super) fn shared_color(&mut self, color: Color, style: Option<Id>) -> String {
+        let mut shared = self.shared.iter_mut();
+        // Faded colors are no longer the one in the palette.
+        match shared.find(|shared| Some(shared.id) == style && shared.color == color) {
+            Some(shared) => {
+                shared.is_used = true;
+                format!("var({})", shared.name)
+            }
+            None => css_color(color),
+        }
+    }
+
+    /// The main color of a fill.
+    pub(super) fn fill_color(&mut self, fill: &Fill) -> String {
+        self.shared_color(fill.main_color(), fill.style)
+    }
+
     /// The `background` rules for a node.
     pub(super) fn background(&mut self, node: &Node) -> Vec<String> {
         let fills: Vec<&Fill> = node.shown_fills().collect();
@@ -50,8 +68,8 @@ impl Writer<'_> {
             stops.join(", ")
         };
         match &fill.paint {
-            Paint::Solid(color) if is_lowest => faded(*color),
-            Paint::Solid(color) => format!("linear-gradient({0}, {0})", faded(*color)),
+            Paint::Solid(_) if is_lowest => self.fill_color(fill),
+            Paint::Solid(_) => format!("linear-gradient({0}, {0})", self.fill_color(fill)),
             Paint::Linear(gradient) => format!(
                 "linear-gradient({}deg, {})",
                 number(gradient.angle),
@@ -135,12 +153,17 @@ impl Writer<'_> {
             || stroke.has_ends()
             || !matches!(stroke.fill.paint, Paint::Solid(_))
             || stroke.fill.blend != BlendMode::Normal;
-        let line = line(stroke);
+        let color = self.fill_color(&stroke.fill);
         let width = px(stroke.width);
+        let style = if stroke.dash.is_some() {
+            "dashed"
+        } else {
+            "solid"
+        };
+        let line = format!("{width} {style} {color}");
         match (&node.kind, stroke.align) {
             (NodeKind::Line, _) => rules.push(format!("border-top: {line}")),
             (NodeKind::Text(_), _) => {
-                let color = css_color(stroke.fill.main_color());
                 rules.push(format!("-webkit-text-stroke: {width} {color}"));
             }
             (_, StrokeAlign::Inside) => {
@@ -184,14 +207,4 @@ fn shadow(effect: &Effect, is_box: bool) -> String {
     };
     let color = css_color(effect.color);
     format!("{inset}{x} {y} {}{spread} {color}", px(blur))
-}
-
-fn line(stroke: &Stroke) -> String {
-    let style = if stroke.dash.is_some() {
-        "dashed"
-    } else {
-        "solid"
-    };
-    let color = css_color(stroke.fill.main_color());
-    format!("{} {style} {color}", px(stroke.width))
 }

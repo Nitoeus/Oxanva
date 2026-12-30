@@ -64,6 +64,16 @@ fn fields() -> Value {
             "description": "Instances: other text or fill for the item of the component with this name.",
         },
     });
+    for (name, sides) in [
+        ("anchor_x", "left and right"),
+        ("anchor_y", "top and bottom"),
+    ] {
+        fields[name] = json!({
+            "type": "string",
+            "enum": ["start", "center", "end", "stretch", "scale"],
+            "description": format!("What the item keeps when its parent changes its size, as HTML pages do with the window. Sides: {sides}. start and end keep the distance to that side, stretch to both, center to the middle; scale keeps the share. start if missing. Ignored for the children of stacks and grids."),
+        });
+    }
     fields["align"] = choice(&["left", "center", "right", "justify"]);
     fields["vertical_align"] = choice(&["top", "middle", "bottom"]);
     fields["case"] = choice(&["as_typed", "upper", "lower"]);

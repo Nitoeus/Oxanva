@@ -85,12 +85,16 @@ fn basis(
                 children.push(Arc::new(build(child, document, board)?));
             }
             let has_layout = spec.layout.is_some();
+            // Anchored children must not grow from nothing when a size is given.
+            let area = Bounds::union_all(children.iter().map(|child| child.bounds));
+            let area = area.unwrap_or_default();
             let kind = NodeKind::Group {
                 children,
                 layout: GroupLayout::Free,
                 mask: false,
             };
-            basis(if has_layout { "Stack" } else { "Group" }, [0.0; 2], kind)
+            let name = if has_layout { "Stack" } else { "Group" };
+            basis(name, [area.width, area.height], kind)
         }
         Kind::Instance => {
             let value = spec.component.as_ref();
@@ -138,5 +142,6 @@ fn drawing(spec: &NodeSpec, document: &mut Document) -> Result<Node, String> {
     node.bounds = node.bounds.translated(place(spec.x), place(spec.y));
     node.opacity *= place(spec.opacity.or(Some(1.0))).clamp(0.0, 1.0);
     node.rotation += place(spec.rotation);
+    spec.apply_anchors(&mut node);
     Ok(node)
 }

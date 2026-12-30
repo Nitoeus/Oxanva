@@ -7,7 +7,8 @@ use serde_json::{Value, json};
 
 use crate::editor::Editor;
 use crate::model::{
-    Artboard, BlendMode, Bounds, Component, Document, GroupLayout, Id, Node, NodeKind, State,
+    Anchor, Artboard, BlendMode, Bounds, Component, Document, GroupLayout, Id, Node, NodeKind,
+    State,
 };
 
 use super::look::{color_text, describe_effect, describe_fill, describe_stroke};
@@ -165,6 +166,13 @@ fn node(document: &Document, node: &Node, depth: u32) -> Value {
     add("visible", !node.visible, json!(false));
     add("locked", node.locked, json!(true));
     add("fixed", node.fixed, json!(true));
+    let anchors = node.constraints;
+    for (name, anchor) in [
+        ("anchor_x", anchors.horizontal),
+        ("anchor_y", anchors.vertical),
+    ] {
+        add(name, anchor != Anchor::Start, json!(anchor));
+    }
     // One fill or stroke is written like in a new item.
     let list = |mut values: Vec<Value>| match values.len() {
         0 => json!("none"),

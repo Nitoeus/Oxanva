@@ -86,8 +86,8 @@ pub struct App {
     chat: ChatPanel,
     ai: AiAccess,
     ai_dialog: Option<AiDialog>,
-    /// Names of the AI programs that can use Oxanva.
-    connected: Vec<&'static str>,
+    /// Names of the AI programs that have Oxanva in their settings.
+    added: Vec<&'static str>,
 }
 
 impl App {
@@ -108,7 +108,7 @@ impl App {
         app.updater.watch();
         let wake = context.egui_ctx.clone();
         app.ai = AiAccess::new(move || wake.request_repaint());
-        app.connected = AiDialog::new(AiTab::Programs).connected();
+        app.added = AiDialog::new(AiTab::Programs).added();
         match settings::data_folder() {
             Ok(folder) => app.start_recovery(&context.egui_ctx, folder.join("recovery")),
             Err(error) => {
@@ -152,7 +152,7 @@ impl App {
             chat: ChatPanel::default(),
             ai: AiAccess::new(|| {}),
             ai_dialog: None,
-            connected: Vec::new(),
+            added: Vec::new(),
         }
     }
 
@@ -174,6 +174,7 @@ impl App {
         widgets::use_folded(ui.ctx(), &self.settings.folded);
         self.panels(ui, &mut commands);
         widgets::read_folded(ui.ctx(), &mut self.settings.folded);
+        self.show_ai_changes(ui.ctx());
         self.dialogs(ui.ctx(), &mut commands);
         let palette = self.palette;
         self.notice

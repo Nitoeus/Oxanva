@@ -1,3 +1,5 @@
+#[path = "tests/html.rs"]
+mod html_pages;
 #[path = "tests/letters.rs"]
 mod letters;
 #[path = "tests/round_trip.rs"]
@@ -62,7 +64,7 @@ fn writes_every_format_without_errors() {
 
     let name = &document.artboards[0].name;
     for suffix in [
-        ".png", "@2x.png", "@3x.png", ".svg", ".css", ".json", "-2.png", "-2.svg",
+        ".png", "@2x.png", "@3x.png", ".svg", ".html", ".css", ".json", "-2.png", "-2.svg",
     ] {
         assert!(
             folder.0.join(format!("{name}{suffix}")).exists(),
@@ -76,8 +78,8 @@ fn writes_every_format_without_errors() {
     let used = used_images(&document, &targets[0].content);
     assert_eq!(used.len(), 1);
     assert!(folder.0.join(image_file(&used[0])).exists());
-    // Two artboards with three PNGs, SVG, CSS and JSON, one PDF, one image.
-    assert_eq!(report.files, 2 * 6 + 1 + 1);
+    // Two artboards with three PNGs, SVG, HTML, CSS and JSON, one PDF, one image.
+    assert_eq!(report.files, 2 * 7 + 1 + 1);
 }
 
 #[test]
@@ -152,7 +154,7 @@ fn css_follows_constraints() {
     node.constraints.horizontal = Anchor::End;
     node.kind = NodeKind::rectangle([4.0; 4]);
     document.node_mut(3).unwrap().constraints.horizontal = Anchor::Center;
-    let css = css::export(&document, "Menu", &Content::Board(1));
+    let css = css::export(&document, "Menu", &Content::Board(1), None);
     assert!(!css.simplified);
     let css = css.text;
     assert!(css.contains(".menu__basla {\n  position: absolute;\n  right: 30px;"));
@@ -176,7 +178,7 @@ fn css_has_layers_and_effects() {
     let mut inner = Effect::new(EffectKind::InnerShadow);
     (inner.color, inner.spread) = (Color::BLACK, 2.0);
     node.effects = vec![Effect::shadow(Color::BLACK, [1.0, 2.0], 3.0), inner];
-    let export = |document: &Document| css::export(document, "Menu", &Content::Board(1));
+    let export = |document: &Document| css::export(document, "Menu", &Content::Board(1), None);
     let css = export(&document);
     assert!(!css.simplified);
     assert!(

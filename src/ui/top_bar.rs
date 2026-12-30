@@ -20,8 +20,12 @@ pub struct BarState<'a> {
     pub theme: &'a mut ThemeChoice,
     pub language: &'a mut Language,
     pub zoom: f32,
-    /// AI programs that can use the open project.
-    pub connected: &'a [&'static str],
+    /// Whether AI programs may use the open project.
+    pub is_live: bool,
+    /// Those that are connected now.
+    pub active: &'a [String],
+    /// Those that have Oxanva in their settings.
+    pub added: &'a [&'static str],
     /// Set when the user wants to change them.
     pub wants_programs: &'a mut bool,
 }
@@ -119,18 +123,22 @@ fn view_settings(ui: &mut Ui, shared: &mut Shared<'_>, state: &mut BarState<'_>)
     });
 }
 
-/// Which AI programs are connected. Only an icon if there is no room.
+/// Which AI programs are at work. Only an icon if there is no room.
 fn programs(ui: &mut Ui, shared: &Shared<'_>, state: &mut BarState<'_>) {
     let (texts, palette) = (shared.strings.ai(), shared.palette);
-    let label = match state.connected {
-        [] => texts.connect_program.to_owned(),
-        [name] => texts.connected_one.replace("{name}", name),
-        names => {
-            let count = names.len().to_string();
-            texts.connected_many.replace("{count}", &count)
-        }
+    let label = match (state.active, state.added) {
+        ([], []) => texts.connect_program.to_owned(),
+        _ if !state.is_live => texts.access_off_short.to_owned(),
+        ([], [name]) => texts.added_one.replace("{name}", name),
+        ([], names) => texts
+            .added_many
+            .replace("{count}", &names.len().to_string()),
+        ([name], _) => texts.active.replace("{name}", name),
+        (names, _) => texts
+            .active_many
+            .replace("{count}", &names.len().to_string()),
     };
-    let is_connected = !state.connected.is_empty();
+    let is_connected = !state.active.is_empty();
     if ui.ctx().content_rect().width() < 1280.0 {
         if icon_button(ui, &palette, Icon::Plug, &label, is_connected, true).clicked() {
             *state.wants_programs = true;

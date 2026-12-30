@@ -1,8 +1,8 @@
 //! Choosing the AI of the assistant and connecting other AI programs.
 
 use eframe::egui::{
-    Align2, Context, FontId, Id, Modal, Rect, Role, ScrollArea, Sense, Stroke, StrokeKind, Ui,
-    Vec2, WidgetInfo, pos2, vec2,
+    Align2, Context, FontId, Id, Modal, Rect, Role, ScrollArea, Sense, Ui, Vec2, WidgetInfo, pos2,
+    vec2,
 };
 
 use crate::ai::connect::{self, Program};
@@ -40,9 +40,14 @@ impl AiDialog {
         }
     }
 
-    /// Names of the programs that can use Oxanva.
-    pub fn connected(&self) -> Vec<&'static str> {
-        self.programs.connected()
+    /// Names of the programs that have Oxanva in their settings.
+    pub fn added(&self) -> Vec<&'static str> {
+        self.programs.added()
+    }
+
+    #[cfg(test)]
+    pub fn pretend_test(&mut self, result: Result<usize, String>) {
+        self.programs.pretend_test(result);
     }
 
     /// Returns `false` once the dialog was closed.
@@ -68,7 +73,7 @@ impl AiDialog {
                     }
                 }
             });
-            let height = (window.height() - 260.0).clamp(120.0, 440.0);
+            let height = (window.height() - 260.0).clamp(120.0, 480.0);
             let area = ScrollArea::vertical()
                 .id_salt(self.tab as u8)
                 .max_height(height)
@@ -101,12 +106,10 @@ fn way(ui: &mut Ui, width: f32, icon: Icon, names: [&str; 2], is_selected: bool)
     let id = response.id.with("on");
     let t = motion::toggle(ui.ctx(), id, is_selected, motion::NORMAL);
     let hover = 0.4 * motion::hover(&response);
-    let fill = palette.card.lerp_to_gamma(palette.hover, hover);
+    let fill = palette.inset.lerp_to_gamma(palette.hover, hover);
     let fill = fill.lerp_to_gamma(palette.select, t);
-    let edge = palette.select_edge.lerp_to_gamma(palette.accent, 0.35);
-    let edge = Stroke::new(1.0, palette.card_edge.lerp_to_gamma(edge, t));
     let painter = ui.painter();
-    painter.rect(rect, RADIUS + 1, fill, edge, StrokeKind::Inside);
+    painter.rect_filled(rect, RADIUS + 2, fill);
     let color = palette.text.lerp_to_gamma(palette.on_select, t);
     let weak = palette.muted.lerp_to_gamma(palette.on_select, t);
     let at = rect.min + Vec2::splat(PADDING);
@@ -117,13 +120,6 @@ fn way(ui: &mut Ui, width: f32, icon: Icon, names: [&str; 2], is_selected: bool)
     let enabled = ui.is_enabled();
     response.widget_info(|| WidgetInfo::selected(Role::RadioButton, enabled, is_selected, title));
     response.clicked()
-}
-
-/// A line between two rows of a card.
-pub fn divider(ui: &mut Ui) {
-    let color = Palette::of(ui.ctx()).border.gamma_multiply(0.6);
-    let (rect, _) = ui.allocate_exact_size(vec2(ui.available_width(), 1.0), Sense::hover());
-    ui.painter().rect_filled(rect, 0.0, color);
 }
 
 /// The title of a part that opens and closes. Returns whether it was clicked.

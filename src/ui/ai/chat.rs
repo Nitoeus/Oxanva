@@ -2,9 +2,7 @@
 
 use std::sync::Arc;
 
-use eframe::egui::{
-    Align, Button, Frame, Label, Layout, Margin, RichText, ScrollArea, Stroke, Ui, vec2,
-};
+use eframe::egui::{Align, Button, Frame, Label, Layout, Margin, RichText, ScrollArea, Ui, vec2};
 
 use crate::ai::chat::{Chat, ChatEvent, Provider};
 use crate::i18n::Strings;
@@ -192,14 +190,10 @@ impl ChatPanel {
                 ui.add_space(4.0);
                 ui.add(Label::new(RichText::new(texts.intro).weak()).wrap());
                 ui.add_space(4.0);
-                let edge = Stroke::new(1.0, shared.palette.card_edge);
                 for example in [texts.example_login, texts.example_menu, texts.example_links] {
                     let size = vec2(ui.available_width(), 32.0);
                     let button = Button::new(example).wrap().min_size(size);
-                    if ui
-                        .add(button.fill(shared.palette.card).stroke(edge))
-                        .clicked()
-                    {
+                    if ui.add(button.fill(shared.palette.card)).clicked() {
                         self.input = example.to_owned();
                     }
                 }

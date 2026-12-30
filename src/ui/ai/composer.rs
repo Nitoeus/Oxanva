@@ -36,14 +36,15 @@ pub fn show(
     {
         wish = Some(Wish::Send);
     }
+    // Only shows where the keys go.
     let edge = if is_focused {
-        palette.field_edge.lerp_to_gamma(palette.accent, 0.4)
+        Stroke::new(1.0, palette.accent.gamma_multiply(0.5))
     } else {
-        palette.field_edge
+        Stroke::NONE
     };
     let frame = Frame::new()
         .fill(palette.field)
-        .stroke(Stroke::new(1.0, edge))
+        .stroke(edge)
         .corner_radius(PANEL_RADIUS)
         .inner_margin(8);
     frame.show(ui, |ui| {

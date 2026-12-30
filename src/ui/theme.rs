@@ -9,13 +9,13 @@ use serde::{Deserialize, Serialize};
 
 use super::{fonts, motion};
 
-pub const RADIUS: u8 = 7;
+pub const RADIUS: u8 = 8;
 pub const SPACE: f32 = 8.0;
 pub const BAR_HEIGHT: f32 = 46.0;
 pub const PANEL_WIDTH: f32 = 256.0;
 /// Between the panels, and between them and the edge of the window.
 pub const GAP: f32 = 8.0;
-pub const PANEL_RADIUS: u8 = 10;
+pub const PANEL_RADIUS: u8 = 12;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -45,35 +45,34 @@ macro_rules! palette {
 }
 
 palette! {
+    // Surfaces have no edges. Each one differs enough from what is below it.
     /// Behind the panels.
-    desk: 0x0C0C0E, 0xD9D9DE;
-    canvas: 0x141417, 0xE5E5E9;
-    /// Panels, with an edge that is barely lighter or darker.
-    panel: 0x1D1D21, 0xF5F5F7;
-    panel_edge: 0x232327, 0xEEEEF1;
+    desk: 0x0B0B0D, 0xDCDCE1;
+    canvas: 0x121215, 0xE8E8EC;
+    panel: 0x1B1B1F, 0xF6F6F8;
     /// Sections of a panel.
-    card: 0x26262B, 0xFFFFFF;
-    card_edge: 0x2B2B30, 0xF3F3F5;
+    card: 0x242429, 0xFFFFFF;
     /// Menus, dialogs and messages.
-    raised: 0x232327, 0xFFFFFF;
-    raised_edge: 0x2B2B30, 0xEEEEF1;
+    raised: 0x26262B, 0xFFFFFF;
+    /// Blocks on a dialog.
+    inset: 0x2F2F35, 0xF4F4F6;
     /// Where something is typed.
-    field: 0x161619, 0xECECEF;
-    field_edge: 0x1C1C20, 0xE7E7EA;
-    control: 0x303036, 0xE8E8EC;
-    hover: 0x3D3D42, 0xDFDFE3;
+    field: 0x141417, 0xEBEBEF;
+    control: 0x37373D, 0xE7E7EB;
+    hover: 0x45454C, 0xDADADF;
     /// Thin lines within a surface.
-    border: 0x36363A, 0xDCDCE0;
+    border: 0x3A3A3F, 0xDFDFE3;
     text: 0xEDEDEF, 0x1D1D20;
     muted: 0x9C9CA3, 0x66666E;
     accent: 0xF08BB0, 0xB02E63;
     on_accent: 0x47122A, 0xFFFFFF;
     /// Behind whatever is selected.
     select: 0x46313A, 0xEBD1DC;
-    select_edge: 0x4B353F, 0xE6C9D5;
     on_select: 0xF9BCD2, 0x8C2350;
     /// Smart guides and measured distances.
     guide: 0x5DCAA5, 0x0F6E56;
+    /// Something waits for the user.
+    caution: 0xE9B872, 0x8A5300;
     error: 0xF09595, 0xA32D2D;
 }
 
@@ -164,9 +163,9 @@ fn visuals(palette: &Palette, base: Visuals) -> Visuals {
     };
     let shadow = Shadow {
         offset: [0, 10],
-        blur: 30,
+        blur: 32,
         spread: 0,
-        color: Color32::from_black_alpha(if base.dark_mode { 120 } else { 45 }),
+        color: Color32::from_black_alpha(if base.dark_mode { 150 } else { 50 }),
     };
     Visuals {
         widgets: Widgets {
@@ -188,7 +187,7 @@ fn visuals(palette: &Palette, base: Visuals) -> Visuals {
         error_fg_color: palette.error,
         panel_fill: palette.panel,
         window_fill: palette.raised,
-        window_stroke: Stroke::new(1.0, palette.raised_edge),
+        window_stroke: Stroke::NONE,
         window_shadow: shadow,
         popup_shadow: shadow,
         window_corner_radius: CornerRadius::same(14),

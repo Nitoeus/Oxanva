@@ -1,8 +1,6 @@
 //! The card that shows which AI answers and whether it can.
 
-use eframe::egui::{
-    Align2, FontId, Popup, Rect, Role, Sense, Stroke, StrokeKind, Ui, Vec2, WidgetInfo, pos2, vec2,
-};
+use eframe::egui::{Align2, FontId, Popup, Rect, Role, Sense, Ui, Vec2, WidgetInfo, pos2, vec2};
 
 use crate::ui::icons::Icon;
 use crate::ui::theme::RADIUS;
@@ -28,9 +26,8 @@ pub fn card(ui: &mut Ui, shared: &mut AiShared<'_>, status: Status, width: f32) 
     let (rect, response) = ui.allocate_exact_size(vec2(width, HEIGHT), Sense::click());
     let hover = motion::hover(&response);
     let fill = palette.card.lerp_to_gamma(palette.hover, 0.5 * hover);
-    let edge = Stroke::new(1.0, palette.card_edge);
     let painter = ui.painter();
-    painter.rect(rect, RADIUS + 1, fill, edge, StrokeKind::Inside);
+    painter.rect_filled(rect, RADIUS + 1, fill);
     let middle = rect.center().y;
     let square = |x: f32, size: f32| Rect::from_center_size(pos2(x, middle), Vec2::splat(size));
     Icon::Sparkle.paint(painter, square(rect.left() + 20.0, 18.0), palette.accent);

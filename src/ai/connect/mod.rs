@@ -107,6 +107,28 @@ pub fn programs(
     ]
 }
 
+/// The known program behind the name that an MCP client gives itself.
+pub fn program_name(client: &str) -> Option<&'static str> {
+    let client = client.to_lowercase().replace(['_', ' '], "-");
+    // The first match counts, because some names contain others.
+    let known = [
+        ("claude-code", "Claude Code"),
+        ("claude", "Claude Desktop"),
+        ("codex", "ChatGPT, Codex"),
+        ("chatgpt", "ChatGPT, Codex"),
+        ("antigravity", "Google Antigravity"),
+        ("gemini", "Gemini CLI"),
+        ("cursor", "Cursor"),
+        ("visual-studio-code", "VS Code (Copilot)"),
+        ("vscode", "VS Code (Copilot)"),
+        ("copilot", "VS Code (Copilot)"),
+    ];
+    let mut known = known.into_iter();
+    known
+        .find(|(part, _)| client.contains(part))
+        .map(|(_, name)| name)
+}
+
 /// The known programs of this user.
 pub fn find() -> Vec<Program> {
     let variable = |name: &str| {

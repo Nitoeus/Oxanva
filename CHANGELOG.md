@@ -1,5 +1,35 @@
 # Changelog · Sürüm geçmişi
 
+## Oxanva 1.3.0
+
+### English
+
+- Export to HTML: every artboard becomes a page with its CSS, and clicks that open another exported artboard become links
+- CSS uses variables for shared colors
+- Calmer look: panels, cards, menus and windows are told apart by their surface instead of thin lines, in both themes
+- The top bar and **AI and MCP** show which AI programs are really connected, and what they did last
+- **Test** starts the MCP server and checks that it reaches the open project
+- What an AI changes is outlined on the canvas for a moment, and all changes of a connected program can be undone at once
+- AI programs and the assistant can anchor layers, so the screens they draw fit other sizes too
+- With several windows open, **Use this window** decides where AI programs work; when that window is closed, another one takes over
+- HTML pages follow the window: anchored layers keep their place, backgrounds fill the page, and pages without anchors are centered
+- **Repair** fixes programs that point to another copy of Oxanva, and a program that has to be restarted says so
+
+### Türkçe
+
+- HTML olarak dışa aktarma: her çalışma alanı CSS'iyle birlikte bir sayfa olur, dışa aktarılan başka bir ekranı açan tıklamalar bağlantıya dönüşür
+- CSS, ortak renkler için değişken kullanır
+- Daha sakin görünüm: iki temada da paneller, kartlar, menüler ve pencereler ince çizgiler yerine yüzey farkıyla ayrılır
+- Üst çubuk ve **Yapay zeka ve MCP** penceresi hangi yapay zeka programının gerçekten bağlı olduğunu ve en son ne yaptığını gösterir
+- **Test et**, MCP sunucusunu başlatıp açık projeye ulaştığını denetler
+- Yapay zekanın değiştirdikleri tuvalde kısa süre çerçevelenir; bağlı bir programın tüm değişiklikleri tek seferde geri alınabilir
+- Yapay zeka programları ve asistan katmanları sabitleyebilir; çizdikleri ekranlar başka boyutlara da uyar
+- Birden fazla pencere açıkken yapay zeka programlarının nerede çalışacağını **Bu pencereye bağla** belirler; o pencere kapanınca başka biri devralır
+- HTML sayfaları pencereye uyar: sabitlenen katmanlar yerini korur, arka planlar sayfayı doldurur, sabitlenmemiş sayfalar ortalanır
+- **Onar**, başka bir Oxanva kopyasını gösteren programları düzeltir; yeniden başlatılması gereken program bunu belirtir
+
+`Setup`: installer / kurulum · `Portable`: no installation / kurulumsuz · `SHA256SUMS.txt`: checksums / doğrulama değerleri
+
 ## Oxanva 1.2.0
 
 ### English

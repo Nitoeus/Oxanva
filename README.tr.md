@@ -57,6 +57,7 @@ Oxanva, Rust ile yazılmış bir masaüstü tasarım programıdır. Ekranları �
 | --- | --- |
 | PNG | Farklı boyutlarda resimler |
 | SVG, PDF | Vektör çizimler |
+| HTML | CSS'iyle birlikte, birbirine bağlı sayfalar; sabitlenen katmanlar pencereye uyar |
 | CSS | Web siteleri |
 | JSON | Yerleşimi oyun motoruna yükleme |
 

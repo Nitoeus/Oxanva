@@ -4,7 +4,7 @@ use std::collections::BTreeSet;
 
 use eframe::egui::{
     Align2, Atom, Color32, Context, DragValue, FontId, Frame, Id, Margin, Rect, Response, RichText,
-    Role, Sense, Stroke, Ui, Vec2, WidgetInfo, vec2,
+    Role, Sense, Ui, Vec2, WidgetInfo, vec2,
 };
 
 use super::icons::Icon;
@@ -84,18 +84,19 @@ pub fn named(response: &Response, name: &str, enabled: bool) {
 
 /// The surface of a panel, which floats on the desk.
 pub fn panel_frame(palette: &Palette) -> Frame {
-    Frame::new()
-        .fill(palette.panel)
-        .stroke(Stroke::new(1.0, palette.panel_edge))
-        .corner_radius(PANEL_RADIUS)
+    Frame::new().fill(palette.panel).corner_radius(PANEL_RADIUS)
 }
 
 /// The surface of things on a panel that belong together.
 pub fn card_frame(palette: &Palette) -> Frame {
-    Frame::new()
-        .fill(palette.card)
-        .stroke(Stroke::new(1.0, palette.card_edge))
-        .corner_radius(RADIUS + 1)
+    Frame::new().fill(palette.card).corner_radius(RADIUS + 1)
+}
+
+/// The same on a dialog, which has another color than a panel.
+pub fn inset_frame(palette: &Palette) -> Frame {
+    card_frame(palette)
+        .fill(palette.inset)
+        .corner_radius(RADIUS + 2)
 }
 
 /// The frame of a dialog.
@@ -103,7 +104,6 @@ pub fn dialog_frame(ctx: &Context) -> Frame {
     let visuals = &ctx.global_style().visuals;
     Frame::new()
         .fill(visuals.window_fill)
-        .stroke(visuals.window_stroke)
         .shadow(visuals.window_shadow)
         .corner_radius(visuals.window_corner_radius)
         .inner_margin(24)
@@ -170,7 +170,7 @@ pub fn section(ui: &mut Ui, key: &str, title: &str, add: impl FnOnce(&mut Ui)) {
     };
     card_frame(&palette)
         .outer_margin(Margin::symmetric(outer, 1))
-        .inner_margin(Margin::symmetric(inner, 6))
+        .inner_margin(Margin::symmetric(inner, 7))
         .show(ui, |ui| {
             let width = ui.available_width();
             ui.set_width(width);

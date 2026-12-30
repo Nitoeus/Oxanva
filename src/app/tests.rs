@@ -6,12 +6,13 @@ mod help;
 mod interface;
 mod letters;
 mod looks;
+mod pictures;
 mod recovery;
 mod robot;
 mod svg;
 
 use eframe::egui::{
-    Event, Key, Modifiers, MouseWheelSource, MouseWheelUnit, PointerButton, pos2, vec2,
+    Event, Key, Modifiers, MouseWheelSource, MouseWheelUnit, PointerButton, Pos2, pos2, vec2,
 };
 
 use super::*;

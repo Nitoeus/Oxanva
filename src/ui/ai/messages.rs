@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 
-use eframe::egui::{Color32, CornerRadius, Frame, Label, Margin, RichText, Spinner, Stroke, Ui};
+use eframe::egui::{Color32, CornerRadius, Frame, Label, Margin, RichText, Spinner, Ui};
 
 use crate::model::Document;
 use crate::ui::fonts;
@@ -54,7 +54,6 @@ impl Message {
                 let corner = RADIUS + 3;
                 let frame = Frame::new()
                     .fill(palette.select)
-                    .stroke(Stroke::new(1.0, palette.select_edge))
                     .corner_radius(CornerRadius {
                         se: 3,
                         ..CornerRadius::same(corner)

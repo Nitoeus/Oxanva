@@ -3,6 +3,7 @@
 mod css;
 mod format;
 mod game_json;
+mod html;
 mod job;
 mod pdf;
 mod pdf_image;
@@ -23,12 +24,20 @@ pub enum Format {
     Png,
     Svg,
     Pdf,
+    Html,
     Css,
     GameJson,
 }
 
 impl Format {
-    pub const ALL: [Self; 5] = [Self::Png, Self::Svg, Self::Pdf, Self::Css, Self::GameJson];
+    pub const ALL: [Self; 6] = [
+        Self::Png,
+        Self::Svg,
+        Self::Pdf,
+        Self::Html,
+        Self::Css,
+        Self::GameJson,
+    ];
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -90,7 +99,7 @@ impl Sheet {
     }
 }
 
-/// File name of a picture used by CSS and game exports. Starts with its id, so
+/// File name of a picture used by web and game exports. Starts with its id, so
 /// it is unique within the project.
 fn image_file(asset: &ImageAsset) -> String {
     let stem = asset.name.rsplit_once('.').map_or(&*asset.name, |(s, _)| s);

@@ -1,6 +1,6 @@
 //! Changes settings of other programs in a temporary folder.
 
-use crate::ai::connect::{Program, State, programs, snippet};
+use crate::ai::connect::{Program, State, program_name, programs, snippet};
 use crate::io::TestFolder;
 use serde_json::{Value, json};
 use std::path::Path;
@@ -105,6 +105,25 @@ fn keeps_other_toml_settings() {
 
     write(&file, "mcp_servers = { a = { command = \"b\" } }\n");
     assert!(program.connect().is_err());
+}
+
+#[test]
+fn clients_are_recognized() {
+    let home = Path::new("home");
+    let all = programs(home, home, |_| None);
+    for (client, name) in [
+        ("claude-code", "Claude Code"),
+        ("claude-ai", "Claude Desktop"),
+        ("codex-mcp-client", "ChatGPT, Codex"),
+        ("antigravity-client", "Google Antigravity"),
+        ("gemini-cli-mcp-client", "Gemini CLI"),
+        ("cursor-vscode", "Cursor"),
+        ("Visual Studio Code", "VS Code (Copilot)"),
+    ] {
+        assert_eq!(program_name(client), Some(name));
+        assert!(all.iter().any(|program| program.name == name), "{name}");
+    }
+    assert_eq!(program_name("zed"), None);
 }
 
 #[test]

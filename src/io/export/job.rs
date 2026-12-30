@@ -16,7 +16,7 @@ use crate::model::Document;
 use crate::render::{ImageCache, Scene, straight_rgba};
 
 use super::format::{UniqueNames, file_name};
-use super::{Content, Format, Target, css, game_json, image_file, pdf, svg, used_images};
+use super::{Content, Format, Target, css, game_json, html, image_file, pdf, svg, used_images};
 
 #[derive(Clone, Debug)]
 pub struct Settings {
@@ -31,7 +31,7 @@ pub struct Report {
     pub files: usize,
     /// File or item name and what went wrong. Meant for the log.
     pub errors: Vec<(String, String)>,
-    /// SVG or CSS files that do not look exactly like the design.
+    /// SVG, HTML or CSS files that do not look exactly like the design.
     pub simplified: bool,
 }
 
@@ -88,8 +88,18 @@ fn run(document: &Document, targets: &[Target], settings: &Settings) -> Report {
     let mut report = Report::default();
     let mut names = UniqueNames::default();
     let mut assets = BTreeMap::new();
-    for target in targets {
-        let stem = names.get(&file_name(&target.name));
+    let stems: Vec<String> = targets
+        .iter()
+        .map(|target| names.get(&file_name(&target.name)))
+        .collect();
+    let mut pages = css::Pages::new();
+    for (target, stem) in targets.iter().zip(&stems) {
+        if let Content::Board(id) = target.content {
+            let page = html::file_url(&format!("{stem}.html"));
+            pages.entry(id).or_insert(page);
+        }
+    }
+    for (target, stem) in targets.iter().zip(&stems) {
         for format in &settings.formats {
             match format {
                 Format::Png => {
@@ -109,12 +119,8 @@ fn run(document: &Document, targets: &[Target], settings: &Settings) -> Report {
                     let data = result.map(|svg| svg.text.into_bytes()).ok_or_else(empty);
                     report.write(&settings.folder, &format!("{stem}.svg"), data);
                 }
-                Format::Css => {
-                    let css = css::export(document, &target.name, &target.content);
-                    report.simplified |= css.simplified;
-                    let name = format!("{stem}.css");
-                    report.write(&settings.folder, &name, Ok(css.text.into_bytes()));
-                }
+                // Both come from one pass below.
+                Format::Html | Format::Css => {}
                 Format::GameJson => {
                     let value = game_json::export(document, &target.name, &target.content);
                     let data = serde_json::to_vec_pretty(&value).map_err(|e| e.to_string());
@@ -124,11 +130,26 @@ fn run(document: &Document, targets: &[Target], settings: &Settings) -> Report {
                 Format::Pdf => {}
             }
         }
-        let needs_images = settings
-            .formats
-            .iter()
-            .any(|format| matches!(format, Format::Css | Format::GameJson));
-        if needs_images {
+        let has_html = settings.formats.contains(&Format::Html);
+        let is_web = has_html || settings.formats.contains(&Format::Css);
+        if is_web {
+            let css = css::export(
+                document,
+                &target.name,
+                &target.content,
+                has_html.then_some(&pages),
+            );
+            let css_name = format!("{stem}.css");
+            if has_html {
+                let page = html::page(&target.name, &css_name, &css);
+                let name = format!("{stem}.html");
+                report.write(&settings.folder, &name, Ok(page.into_bytes()));
+            }
+            report.simplified |= css.simplified;
+
+            report.write(&settings.folder, &css_name, Ok(css.text.into_bytes()));
+        }
+        if is_web || settings.formats.contains(&Format::GameJson) {
             for asset in used_images(document, &target.content) {
                 assets.insert(asset.id, asset);
             }

@@ -45,8 +45,10 @@ fn letters_keep_their_color_everywhere() {
     let text = svg::export(scene, &board).unwrap().text;
     assert_eq!(text.matches("fill=\"#FF0000\"").count(), 1);
     assert_eq!(text.matches("fill=\"#0000FF\"").count(), 1);
-    let css = css::export(&document, "Board", &board);
+    let css = css::export(&document, "Board", &board, None);
     assert!(css.simplified, "the person is told about the missing color");
+    let page = css::export(&document, "Board", &board, Some(&css::Pages::new()));
+    assert!(!page.simplified, "the page has a span for it");
     let json = game_json::export(&document, "Board", &board);
     let parts = &json["elements"][0]["parts"];
     assert_eq!(parts[0]["text"], "HH ");

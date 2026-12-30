@@ -10,8 +10,8 @@ use serde::Deserialize;
 use serde_json::Value;
 
 use crate::model::{
-    BlendMode, Bounds, Direction, Document, GroupLayout, Id, Node, NodeKind, TextAlign, TextCase,
-    VerticalAlign,
+    Anchor, BlendMode, Bounds, Constraints, Direction, Document, GroupLayout, Id, Node, NodeKind,
+    TextAlign, TextCase, VerticalAlign,
 };
 use crate::ops::resize;
 use crate::text;
@@ -114,6 +114,8 @@ pub struct NodeSpec {
     visible: Option<bool>,
     locked: Option<bool>,
     fixed: Option<bool>,
+    anchor_x: Option<Anchor>,
+    anchor_y: Option<Anchor>,
     fill: Option<Value>,
     stroke: Option<Value>,
     effects: Option<Vec<EffectSpec>>,
@@ -158,11 +160,19 @@ impl NodeSpec {
         node.visible = self.visible.unwrap_or(node.visible);
         node.locked = self.locked.unwrap_or(node.locked);
         node.fixed = self.fixed.unwrap_or(node.fixed);
+        self.apply_anchors(node);
         self.apply_look(document, node)?;
         self.apply_shape(document, node)?;
         self.apply_text(document, node)?;
         self.apply_bounds(node);
         Ok(())
+    }
+
+    fn apply_anchors(&self, node: &mut Node) {
+        node.constraints = Constraints {
+            horizontal: self.anchor_x.unwrap_or(node.constraints.horizontal),
+            vertical: self.anchor_y.unwrap_or(node.constraints.vertical),
+        };
     }
 
     fn apply_look(&self, document: &Document, node: &mut Node) -> Result<(), String> {

@@ -3,6 +3,7 @@
 
 pub mod arrange;
 pub mod boolean;
+pub mod changes;
 pub mod clipboard;
 pub mod components;
 pub mod find;

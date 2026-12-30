@@ -5,6 +5,7 @@ use eframe::egui::{
 };
 
 use super::super::*;
+use super::pictures::Screen;
 
 pub const SIZE: eframe::egui::Vec2 = vec2(1360.0, 860.0);
 
@@ -16,6 +17,8 @@ pub struct Robot {
     time: f64,
     /// Names and places of the controls in the last frame.
     controls: Vec<(String, Pos2)>,
+    /// Collects what is needed to draw the window, if wanted.
+    pub screen: Option<Screen>,
 }
 
 impl Robot {
@@ -28,6 +31,7 @@ impl Robot {
             pace: 0.3,
             time: 0.0,
             controls: Vec::new(),
+            screen: None,
         }
     }
 
@@ -74,6 +78,9 @@ impl Robot {
             commands.extend(app.contents(ui));
             app.finish_frame(ui.ctx());
         });
+        if let Some(screen) = &mut self.screen {
+            screen.update(&output.textures_delta, std::mem::take(&mut output.shapes));
+        }
         output.textures_delta.clear();
         if let Some(update) = output.platform_output.accesskit_update {
             let nodes = update.nodes.iter().filter_map(|(_, node)| {

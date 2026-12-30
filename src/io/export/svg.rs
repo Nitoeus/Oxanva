@@ -30,14 +30,7 @@ pub struct Svg {
 
 pub fn export(scene: Scene<'_>, content: &Content) -> Option<Svg> {
     let sheet = Sheet::new(scene, content)?;
-    let mut writer = Writer {
-        scene,
-        defs: String::new(),
-        body: String::new(),
-        next_id: 1,
-        images: HashMap::new(),
-        simplified: false,
-    };
+    let mut writer = Writer::new(scene, "");
     let [width, height] = sheet.size.map(number);
     if let Some(color) = sheet.background {
         let fill = solid("fill", color);
@@ -46,11 +39,7 @@ pub fn export(scene: Scene<'_>, content: &Content) -> Option<Svg> {
     for (transform, node) in &sheet.items {
         writer.node(*transform, node);
     }
-    let defs = if writer.defs.is_empty() {
-        String::new()
-    } else {
-        format!("<defs>\n{}</defs>\n", writer.defs)
-    };
+    let defs = writer.defs_element();
     let text = format!(
         "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{width}\" height=\"{height}\" \
          viewBox=\"0 0 {width} {height}\">\n{defs}{}</svg>\n",
@@ -62,8 +51,34 @@ pub fn export(scene: Scene<'_>, content: &Content) -> Option<Svg> {
     })
 }
 
+/// The shape of one node with its effects, for a page that takes care of the
+/// place, rotation, opacity and blend mode. Ids start with `prefix`.
+pub fn inline(scene: Scene<'_>, node: &Node, prefix: &str) -> Svg {
+    let mut writer = Writer::new(scene, prefix);
+    let mut attributes = String::new();
+    if let Some(id) = writer.filter(node) {
+        attributes += &format!(" filter=\"url(#{id})\"");
+    }
+    if mixes_inside(node) {
+        attributes += " style=\"isolation:isolate\"";
+    }
+    writer.shape(node);
+    // Nothing is shown without a width or height, as straight lines have it.
+    let [width, height] = node.size().map(|side| number(side.max(1.0)));
+    let text = format!(
+        "<svg width=\"{width}\" height=\"{height}\" aria-hidden=\"true\">{}<g{attributes}>{}</g></svg>",
+        writer.defs_element(),
+        writer.body
+    );
+    Svg {
+        text: text.replace('\n', ""),
+        simplified: writer.simplified,
+    }
+}
+
 struct Writer<'a> {
     scene: Scene<'a>,
+    id_prefix: String,
     defs: String,
     body: String,
     next_id: u32,
@@ -72,9 +87,31 @@ struct Writer<'a> {
     simplified: bool,
 }
 
+impl<'a> Writer<'a> {
+    fn new(scene: Scene<'a>, id_prefix: &str) -> Self {
+        Self {
+            scene,
+            id_prefix: id_prefix.to_owned(),
+            defs: String::new(),
+            body: String::new(),
+            next_id: 1,
+            images: HashMap::new(),
+            simplified: false,
+        }
+    }
+}
+
 impl Writer<'_> {
+    fn defs_element(&self) -> String {
+        if self.defs.is_empty() {
+            String::new()
+        } else {
+            format!("<defs>\n{}</defs>\n", self.defs)
+        }
+    }
+
     fn new_id(&mut self, prefix: &str) -> String {
-        let id = format!("{prefix}{}", self.next_id);
+        let id = format!("{}{prefix}{}", self.id_prefix, self.next_id);
         self.next_id += 1;
         id
     }

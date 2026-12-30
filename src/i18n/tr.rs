@@ -158,7 +158,7 @@ pub static STRINGS: Strings = Strings {
     exporting: "Dışa aktarılıyor…",
     export_done: "Aktarılan dosya sayısı:",
     export_failed: "Bazı dosyalar aktarılamadı. Klasöre yazılabildiğini denetle.",
-    export_simplified: "SVG ve CSS her efekti birebir gösteremez; bazıları sadeleştirildi ya da atlandı.",
+    export_simplified: "SVG, HTML ve CSS her efekti birebir gösteremez; bazıları sadeleştirildi ya da atlandı.",
     new_artboard: "Yeni çalışma alanı",
     custom_size: "Özel boyut",
     create: "Oluştur",

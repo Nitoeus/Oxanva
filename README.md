@@ -57,6 +57,7 @@ Optional, and with the AI you like. It adds artboards, shapes, texts, components
 | --- | --- |
 | PNG | Pictures in several sizes |
 | SVG, PDF | Vector graphics |
+| HTML | Pages with their CSS, linked to each other; anchored layers follow the window |
 | CSS | Websites |
 | JSON | Loading layouts into a game engine |
 

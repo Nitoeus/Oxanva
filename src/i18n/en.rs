@@ -158,7 +158,7 @@ pub static STRINGS: Strings = Strings {
     exporting: "Exporting…",
     export_done: "Files exported:",
     export_failed: "Some files could not be exported. Check that the folder is writable.",
-    export_simplified: "SVG and CSS cannot show every effect exactly, so some were simplified or left out.",
+    export_simplified: "SVG, HTML and CSS cannot show every effect exactly, so some were simplified or left out.",
     new_artboard: "New artboard",
     custom_size: "Custom size",
     create: "Create",

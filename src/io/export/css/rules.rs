@@ -65,10 +65,14 @@ pub(super) fn radius(radii: [f32; 4]) -> Option<String> {
     }
 }
 
+pub(super) fn font_family(family: &str) -> String {
+    let family = family.replace(['"', '\\', '\n'], "");
+    format!("font-family: \"{family}\", sans-serif")
+}
+
 /// Everything about a text but its color.
 pub(super) fn text(content: &TextContent, rules: &mut Vec<String>) {
-    let family = content.font_family.replace(['"', '\\', '\n'], "");
-    rules.push(format!("font-family: \"{family}\", sans-serif"));
+    rules.push(font_family(&content.font_family));
     rules.push(format!("font-size: {}", px(content.font_size)));
     rules.push(format!("font-weight: {}", content.font_weight));
     rules.push(format!("line-height: {}", number(content.line_height)));

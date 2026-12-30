@@ -1,16 +1,20 @@
 //! The conversation with an AI and its settings.
 
 mod assistant;
+mod changes;
 mod chat;
 mod composer;
 mod dialog;
 mod messages;
 mod programs;
 mod service;
+mod status;
 
+pub use changes::{ChangesAction, changes_bar};
 pub use chat::{ChatAction, ChatPanel, Project};
 pub use dialog::{AiDialog, AiTab};
 pub use messages::StepsAction;
+pub use status::active_names;
 
 use std::path::Path;
 use std::process::Command;
@@ -20,13 +24,15 @@ use eframe::egui::{
     Button, Color32, Label, Response, RichText, Sense, TextEdit, Ui, Vec2, WidgetInfo, vec2,
 };
 
+use crate::ai::activity::Activity;
 use crate::ai::chat::{AiSettings, Provider, prepare_key_file};
+use crate::ai::live::LiveServer;
 use crate::i18n::Strings;
 
 use super::controls::drop_down;
 use super::icons::Icon;
 use super::theme::Palette;
-use super::widgets::{FIELD, card_frame};
+use super::widgets::{FIELD, inset_frame};
 use super::{fonts, menu};
 
 /// The key file is read again after this time, because the user changes it in
@@ -38,6 +44,10 @@ pub struct AiShared<'a> {
     pub settings: &'a mut AiSettings,
     /// Whether other programs may edit the open project.
     pub live: &'a mut bool,
+    /// What those programs do.
+    pub activity: &'a Activity,
+    /// Missing while the project is closed for them.
+    pub server: Option<&'a LiveServer>,
     pub strings: &'static Strings,
     pub palette: Palette,
     /// What to tell the user, and whether it is a problem.
@@ -121,7 +131,7 @@ fn picker(ui: &mut Ui, shared: &mut AiShared<'_>, width: f32) {
 /// Things that belong together in the dialog, on a surface of their own.
 fn block<T>(ui: &mut Ui, add: impl FnOnce(&mut Ui) -> T) -> T {
     let palette = Palette::of(ui.ctx());
-    let shown = card_frame(&palette).inner_margin(12).show(ui, |ui| {
+    let shown = inset_frame(&palette).inner_margin(12).show(ui, |ui| {
         ui.set_width(ui.available_width());
         add(ui)
     });

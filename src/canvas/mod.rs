@@ -4,6 +4,7 @@ mod cache;
 mod eyedropper;
 mod hit;
 mod input;
+mod marks;
 mod navigate;
 mod overlay;
 mod path_edit;
@@ -22,7 +23,7 @@ pub use wires::{add_link, default_action};
 
 use std::sync::Arc;
 
-use eframe::egui::{CursorIcon, Key, Pos2, Response, Sense, Ui, Vec2};
+use eframe::egui::{CursorIcon, Key, Pos2, Rect, Response, Sense, Ui, Vec2};
 use serde::{Deserialize, Serialize};
 
 use crate::editor::Editor;
@@ -31,6 +32,7 @@ use crate::model::{Artboard, Bounds, Contour, Document, Id};
 use crate::ui::theme::Palette;
 
 use input::Drag;
+use marks::Marks;
 use path_edit::PathEdit;
 use snap::Hint;
 use text_edit::TextEditing;
@@ -107,6 +109,7 @@ pub struct Canvas {
     /// Screen area of the last frame.
     size: Vec2,
     projection: Option<Projection>,
+    marks: Marks,
 }
 
 impl Default for Canvas {
@@ -126,6 +129,7 @@ impl Default for Canvas {
             last_view_change: f64::MIN,
             size: Vec2::ZERO,
             projection: None,
+            marks: Marks::default(),
         }
     }
 }
@@ -168,6 +172,21 @@ impl Canvas {
     pub fn point_at(&self, position: Pos2) -> Option<[f32; 2]> {
         let projection = self.projection.filter(|p| p.area.contains(position))?;
         Some(projection.to_canvas(position))
+    }
+
+    /// Where the canvas was in the last frame.
+    pub fn area(&self) -> Option<Rect> {
+        self.projection.map(|projection| projection.area)
+    }
+
+    /// Outlines artboards and nodes for a moment, because an AI changed them.
+    pub fn mark(&mut self, ids: Vec<Id>, now: f64) {
+        self.marks.add(ids, now);
+    }
+
+    #[cfg(test)]
+    pub fn marked(&self) -> Vec<Id> {
+        self.marks.ids()
     }
 
     /// Forgets everything that belongs to the project that was open before.
@@ -240,6 +259,7 @@ impl Canvas {
                 .request_repaint_after_secs((SETTLE_TIME - since_change) as f32 + 0.01);
         }
 
+        self.marks.paint(ui, &painter, &projection, &stage);
         self.paint_overlays(&painter, &projection, &stage, &response);
         self.paint_eyedropper(&painter, &projection, &stage, &response);
         self.show_text_editor(ui, &projection, &mut stage);

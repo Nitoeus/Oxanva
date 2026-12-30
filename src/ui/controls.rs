@@ -3,8 +3,8 @@
 use std::sync::Arc;
 
 use eframe::egui::{
-    Color32, ComboBox, Galley, Rect, Response, Role, Sense, Stroke, StrokeKind, TextStyle, Ui,
-    Vec2, WidgetInfo, pos2, vec2,
+    Color32, ComboBox, Galley, Rect, Response, Role, Sense, TextStyle, Ui, Vec2, WidgetInfo, pos2,
+    vec2,
 };
 
 use super::icons::Icon;
@@ -152,9 +152,8 @@ pub fn icon_chip(ui: &mut Ui, icon: Icon, color: Color32, label: &str) -> Respon
     let fill = palette
         .card
         .lerp_to_gamma(palette.hover, motion::hover(&response));
-    let edge = Stroke::new(1.0, palette.card_edge);
     let painter = ui.painter();
-    painter.rect(rect, RADIUS, fill, edge, StrokeKind::Inside);
+    painter.rect_filled(rect, RADIUS, fill);
     let place = rect.left_center() + vec2(16.0, 0.0);
     icon.paint(
         painter,

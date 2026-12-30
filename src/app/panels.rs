@@ -3,7 +3,7 @@
 use eframe::egui::{Id, Popup, Rect, RichText, Stroke, StrokeKind, UiBuilder, vec2};
 
 use crate::ai::chat::Chat;
-use crate::ui::ai::AiShared;
+use crate::ui::ai::{AiShared, active_names};
 use crate::ui::controls::{primary_button, segments_sized};
 use crate::ui::icons::Icon;
 use crate::ui::theme::PANEL_RADIUS;
@@ -26,6 +26,7 @@ impl App {
         });
         let desk = ui.max_rect();
         ui.painter().rect_filled(desk, 0.0, palette.desk);
+        let active = active_names(strings, &self.ai.activity);
         let project = self.chat_project();
         self.chat.receive(strings, &project.document);
         let (mut action, mut wants_programs) = (None, false);
@@ -61,7 +62,9 @@ impl App {
                     theme: &mut self.settings.theme,
                     language: &mut self.settings.language,
                     zoom,
-                    connected: &self.connected,
+                    is_live: self.settings.live,
+                    active: &active,
+                    added: &self.added,
                     wants_programs: &mut wants_programs,
                 };
                 top_bar::show(ui, &mut shared, state);
@@ -139,6 +142,8 @@ impl App {
                         let mut shared = AiShared {
                             settings: &mut self.settings.ai,
                             live: &mut self.settings.live,
+                            activity: &self.ai.activity,
+                            server: self.ai.live.as_ref(),
                             strings,
                             palette,
                             messages: &mut messages,
@@ -187,10 +192,8 @@ impl App {
                 // The canvas draws into its corners; this covers them again.
                 let area = response.rect;
                 let cover = Stroke::new(GAP - 2.0, palette.desk);
-                let edge = Stroke::new(1.0, palette.panel_edge);
                 let painter = ui.painter();
                 painter.rect_stroke(area, PANEL_RADIUS, cover, StrokeKind::Outside);
-                painter.rect_stroke(area, PANEL_RADIUS, edge, StrokeKind::Inside);
                 if shared.editor.boards().is_empty() {
                     let middle = ui.min_rect().center() - vec2(150.0, 90.0);
                     let area = Rect::from_min_size(middle, vec2(300.0, 180.0));

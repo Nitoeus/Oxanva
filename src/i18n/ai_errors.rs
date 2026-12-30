@@ -72,6 +72,32 @@ const TURKISH: &[(&str, &str)] = &[
         "Program dosyası bulunamadı",
     ),
     ("could not write", "Yazılamadı"),
+    ("the MCP server did not start", "MCP sunucusu başlatılamadı"),
+    (
+        "the MCP server did not answer in time",
+        "MCP sunucusu zamanında cevap vermedi",
+    ),
+    (
+        "the MCP server reported an error",
+        "MCP sunucusu hata bildirdi",
+    ),
+    (
+        "the MCP server sent an unexpected answer",
+        "MCP sunucusu beklenmeyen bir cevap gönderdi",
+    ),
+    (
+        "the MCP server offers no tools",
+        "MCP sunucusu araç sunmuyor",
+    ),
+    (
+        "the MCP server ended",
+        "MCP sunucusu beklenmedik şekilde kapandı",
+    ),
+    ("the project did not answer", "Proje cevap vermedi"),
+    (
+        "the test did not reach this window. If another window of Oxanva is open, use the button to choose this one",
+        "Sunucu çalışıyor ama bu pencereye ulaşmadı. Başka bir Oxanva penceresi açıksa düğmeyle bu pencereyi seç",
+    ),
     (
         "the answer became too long; ask for a smaller step",
         "Cevap çok uzadı; daha küçük bir adım iste",

@@ -35,12 +35,34 @@ texts! {
     undo_answer: "Undo", "Geri al";
     show_changes: "Show", "Göster";
     selected: "Selected: {name}", "Seçili: {name}";
-    connected_one: "{name} connected", "{name} bağlı";
-    connected_many: "{count} AI programs", "{count} yapay zeka bağlı";
+    active: "{name} is connected", "{name} çalışıyor";
+    active_many: "{count} AI programs connected", "{count} yapay zeka çalışıyor";
+    added_one: "{name} added", "{name} eklendi";
+    added_many: "{count} AI programs added", "{count} yapay zeka eklendi";
+    unnamed_program: "An AI program", "Bir yapay zeka programı";
+    waiting: "Oxanva is ready to connect", "Oxanva bağlantıya hazır";
+    nobody: "No program is connected right now", "Şu anda bağlı program yok";
+    no_steps: "Nothing done yet", "Henüz bir işlem yapmadı";
+    step_failed: "A step failed", "Bir adım başarısız oldu";
+    access_off: "AI programs have no access", "Programların erişimi kapalı";
+    access_off_short: "AI access is off", "Yapay zeka erişimi kapalı";
+    access_off_hint: "They cannot see the open project", "Açık projeyi göremezler";
+    not_open: "The connection is not open", "Bağlantı açık değil";
+    other_window: "Programs use another window", "Programlar başka pencerede";
+    other_window_hint: "They reach the Oxanva window that was opened last",
+        "En son açılan Oxanva penceresine ulaşıyorlar";
+    use_this_window: "Use this window", "Bu pencereye bağla";
+    changes_by: "Changes by {name}: {count}", "{name} değişiklikleri: {count}";
+    undo_all: "Undo all", "Tümünü geri al";
+    keep_changes: "Keep the changes", "Değişiklikleri koru";
+    test: "Test", "Test et";
+    testing: "Testing", "Deneniyor";
+    test_hint: "Starts the MCP server and reads this project through it",
+        "MCP sunucusunu başlatır ve bu projeyi onun üzerinden okur";
+    test_passed: "Works: the server offers {count} tools and reached this project.",
+        "Çalışıyor: sunucu {count} araç sundu ve bu projeye ulaştı.";
     found: "Found on this computer", "Bu bilgisayarda bulundu";
     not_found: "Not found: {count}", "Bulunamayan: {count}";
-    restart_hint: "Restart the program after connecting it.",
-        "Bağladıktan sonra o programı yeniden başlat.";
     settings: "AI settings", "Yapay zeka ayarları";
     new_chat: "New chat", "Yeni sohbet";
     send: "Send", "Gönder";
@@ -90,11 +112,12 @@ texts! {
         "MCP üzerinden, yalnızca bu bilgisayarda çalışır.";
     connect: "Connect", "Bağla";
     disconnect: "Disconnect", "Bağlantıyı kes";
-    connected: "Connected", "Bağlı";
-    elsewhere: "Uses another copy", "Başka kopyaya bağlı";
+    repair: "Repair", "Onar";
+    running: "Connected now", "Çalışıyor";
+    added: "Added, not connected right now", "Eklendi, şu anda bağlı değil";
+    needs_restart: "Added. Restart this program", "Eklendi. Bu programı yeniden başlat";
+    elsewhere: "Points to another copy of Oxanva", "Başka bir Oxanva kopyasını gösteriyor";
     unreadable: "Not possible", "Yapılamıyor";
-    restart_program: "Done. Restart the program to apply it.",
-        "Tamam. Geçerli olması için o programı yeniden başlat.";
     other_program: "Another program?", "Başka bir program mı?";
     other_program_hint:
         "Paste this entry into the MCP settings of any program that supports local servers.",

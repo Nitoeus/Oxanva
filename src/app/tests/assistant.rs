@@ -6,9 +6,23 @@ use std::thread;
 use serde_json::json;
 
 use super::*;
+use crate::ai::activity::{Activity, Outcome};
 use crate::ai::connect::programs;
+use crate::ai::live::LiveServer;
+use crate::ai::tools::Toolbox;
 use crate::io::TestFolder;
 use crate::ui::ai::{AiDialog, AiTab, ChatAction, StepsAction};
+
+/// Connects programs to the window of `robot` and then to the returned one.
+pub(super) fn open_two_windows(robot: &mut Robot, folder: &TestFolder) -> LiveServer {
+    let open = |activity: Activity| {
+        let file = folder.0.join("live.json");
+        LiveServer::start_at(Toolbox::in_memory(), activity, file).unwrap()
+    };
+    robot.app.ai.activity.set_open(true);
+    robot.app.ai.live = Some(open(robot.app.ai.activity.clone()));
+    open(Activity::new(|| {}))
+}
 
 fn with_rectangle() -> Robot {
     let mut robot = Robot::with_board();
@@ -36,6 +50,43 @@ fn an_ai_works_in_the_open_window() {
     robot.frame(vec![]);
     robot.press(Modifiers::COMMAND, Key::Z);
     assert!(robot.app.editor.document().artboards.is_empty());
+}
+
+#[test]
+fn changes_of_a_program_are_undone_at_once() {
+    let mut robot = with_rectangle();
+    let (wake, woken) = channel();
+    robot.app.ai = AiAccess::new(move || wake.send(()).unwrap());
+    let texts = robot.app.strings().ai();
+    let ctx = robot.ctx.clone();
+    let id = robot.app.editor.single().unwrap().id;
+    let before = Arc::clone(robot.app.editor.document());
+    let rename = |robot: &mut Robot, name: &str| {
+        let toolbox = robot.app.ai.toolbox.for_client("cursor-vscode");
+        let update = json!({ "updates": [{ "id": id, "name": name }] });
+        let call = thread::spawn(move || toolbox.call_offered("update_nodes", update));
+        woken.recv().unwrap();
+        robot.app.answer_ai(&ctx);
+        assert!(call.join().unwrap().is_ok());
+        robot.frame(vec![]);
+    };
+    rename(&mut robot, "One");
+    assert_eq!(robot.app.canvas.marked(), [id]);
+    rename(&mut robot, "Two");
+    assert!(robot.control("Changes by Cursor: 2").is_some());
+    let undo = robot.control(texts.undo_all).unwrap();
+    robot.click(undo);
+    assert!(Arc::ptr_eq(robot.app.editor.document(), &before));
+    assert!(robot.control(texts.undo_all).is_none());
+
+    // What the user does afterwards must not be lost with it.
+    rename(&mut robot, "Three");
+    assert!(robot.control(texts.undo_all).is_some());
+    robot
+        .app
+        .editor
+        .edit(|document| document.name = "Mine".into());
+    assert!(robot.control(texts.undo_all).is_none());
 }
 
 #[test]
@@ -106,7 +157,12 @@ fn programs_are_connected_with_one_click() {
     robot.click(button);
     let saved = std::fs::read_to_string(home.join(".gemini/settings.json")).unwrap();
     assert!(saved.contains("oxanva") && saved.contains("mcp"), "{saved}");
-    assert!(robot.app.notice.is_some());
+    let texts = robot.app.strings().ai();
+    assert!(robot.control(texts.needs_restart).is_some());
+    // The program was restarted and is there now.
+    robot.app.ai.activity.hello("gemini-cli-mcp-client");
+    assert!(robot.control(texts.running).is_some());
+    assert!(robot.control("Gemini CLI is connected").is_some());
     let button = robot.control("Gemini CLI: Disconnect").unwrap();
     robot.click(button);
 
@@ -202,6 +258,47 @@ fn the_bar_shows_connected_programs() {
     let mut robot = Robot::with_board();
     let texts = robot.app.strings().ai();
     assert!(robot.control(texts.connect_program).is_some());
-    robot.app.connected = vec!["Cursor"];
-    assert!(robot.control("Cursor connected").is_some());
+    robot.app.added = vec!["Cursor"];
+    assert!(robot.control("Cursor added").is_some());
+    let activity = robot.app.ai.activity.clone();
+    activity.step("cursor-vscode", "add_nodes", Outcome::Done);
+    assert!(robot.control("Cursor is connected").is_some());
+    activity.hello("zed");
+    assert!(robot.control("2 AI programs connected").is_some());
+    robot.app.settings.live = false;
+    assert!(robot.control(texts.access_off_short).is_some());
+}
+
+#[test]
+fn a_window_takes_the_programs_over() {
+    let folder = TestFolder::new("take-over");
+    let mut robot = Robot::with_board();
+    let other = open_two_windows(&mut robot, &folder);
+    robot.app.ai_dialog = Some(AiDialog::with_programs(AiTab::Programs, Vec::new()));
+    robot.frame(vec![]);
+    let texts = robot.app.strings().ai();
+    let button = robot.control(texts.use_this_window).unwrap();
+    robot.click(button);
+    assert!(robot.app.ai.live.as_ref().unwrap().is_current());
+    assert!(!other.is_current());
+    robot.frame(vec![]);
+    assert!(robot.control(texts.use_this_window).is_none());
+    assert!(robot.control(texts.test).is_some());
+}
+
+#[test]
+fn a_moved_oxanva_is_repaired() {
+    let folder = TestFolder::new("repair");
+    let file = folder.0.join(".cursor/mcp.json");
+    std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+    let old = r#"{"mcpServers":{"oxanva":{"command":"C:\\old.exe"}}}"#;
+    std::fs::write(&file, old).unwrap();
+    let mut robot = Robot::with_board();
+    let found = programs(&folder.0, &folder.0.join("roaming"), |_| None);
+    robot.app.ai_dialog = Some(AiDialog::with_programs(AiTab::Programs, found));
+    robot.frame(vec![]);
+    let button = robot.control("Cursor: Repair").unwrap();
+    robot.click(button);
+    assert!(!std::fs::read_to_string(&file).unwrap().contains("old.exe"));
+    assert!(robot.control("Cursor: Disconnect").is_some());
 }
